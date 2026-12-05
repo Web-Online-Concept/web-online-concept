@@ -308,8 +308,8 @@ export async function proposerPostX(_e: EtatTexteIA, formData: FormData): Promis
   const a = await articlePourOutils(sb, formData);
   if (!a) return { statut: "erreur", message: "Article introuvable." };
   try {
-    const texte = await postXIA({ titre: a.titre ?? "", extrait: a.extrait ?? "", contenu: a.contenu ?? "" });
-    return { statut: "ok", texte: `${texte}\n${URL_SITE}/blog/${a.slug}`, jeton: Date.now() };
+    const texte = await postXIA({ titre: a.titre ?? "", extrait: a.extrait ?? "", contenu: a.contenu ?? "" }, `${URL_SITE}/blog/${a.slug}`);
+    return { statut: "ok", texte, jeton: Date.now() };
   } catch (e) {
     console.error("[post-x]", e);
     return { statut: "erreur", message: `Le post n'a pas pu être proposé. Cause : ${causeErreur(e)}` };

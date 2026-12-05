@@ -171,23 +171,50 @@ Contraintes du prompt :
   return text.trim();
 }
 
-// Texte du post X sans le lien (le lien est ajouté par l'admin) : 220 caractères au plus pour tenir en 280 avec le lien
-export async function postXIA(article: { titre: string; extrait: string; contenu: string }): Promise<string> {
-  const { text } = await generateText({
-    model: modeleIA(),
-    maxOutputTokens: 600,
-    instructions:
-      "Tu écris des posts X (Twitter) en français pour annoncer les articles du blog d'un studio de création de sites et d'applications. Le studio parle en « nous ». Réponds uniquement par le texte du post, sans le lien, sans guillemets autour.",
-    prompt: `Article :
+// Longueur d'un texte pour X : chaque lien compte pour 23 caractères, un émoji pour 2
+export function longueurX(texte: string) {
+  const sansLiens = texte.replace(/https?:\/\/\S+/g, "x".repeat(23));
+  return [...sansLiens].reduce((n, c) => n + ((c.codePointAt(0) ?? 0) > 0x2fff ? 2 : 1), 0);
+}
+
+// Coupe un texte trop long à la fin de la dernière phrase complète qui tient dans la limite
+function couperPhrase(texte: string, max: number) {
+  if (longueurX(texte) <= max) return texte;
+  const phrases = texte.match(/[^.!?…]+[.!?…]+[»"]?\s*/g) ?? [texte];
+  let r = "";
+  for (const ph of phrases) {
+    if (longueurX(r + ph) > max) break;
+    r += ph;
+  }
+  return (r || [...texte].slice(0, max - 1).join("") + "…").trim();
+}
+
+// Post X : titre de l'article, ligne vide, accroche, ligne vide, lien (280 caractères au plus, le lien compte 23)
+export async function postXIA(article: { titre: string; extrait: string; contenu: string }, url: string): Promise<string> {
+  const max = 280 - longueurX(`${article.titre}\n\n\n\n${url}`);
+  const min = Math.max(60, Math.floor(max * 0.85));
+  let corps = "";
+  for (let essai = 0; essai < 2; essai++) {
+    const { text } = await generateText({
+      model: modeleIA(),
+      maxOutputTokens: 600,
+      instructions:
+        "Tu écris l'accroche des posts X (Twitter) qui annoncent les articles du blog d'un studio de création de sites et d'applications. Le studio parle en « nous ». Réponds uniquement par l'accroche, sans le titre de l'article, sans lien, sans guillemets autour du texte.",
+      prompt: `Article :
 Titre : ${article.titre}
 Résumé : ${article.extrait}
-Début du texte : ${article.contenu.slice(0, 1200)}
+Début du texte : ${article.contenu.slice(0, 1500)}
 
 Contraintes :
-- 200 caractères au plus, espaces et émojis compris.
-- Une accroche (question ou constat) qui donne envie de lire, puis une phrase sur ce que l'article apporte.
-- Un seul émoji au plus, en fin de post (par exemple 👇). Pas de hashtag.
+- Entre ${min} et ${max} caractères, espaces et ponctuation compris${essai ? ` (ta proposition précédente en faisait ${longueurX(corps)} : respecte strictement cette fourchette)` : ""}.
+- Le titre est affiché juste au-dessus : ne le répète pas. Donne envie de lire : une question ou un constat, puis ce que l'article apporte concrètement.
+- Phrases complètes, guillemets « » toujours ouverts et fermés.
+- Un seul émoji au plus, en toute fin (par exemple 👇). Pas de hashtag.
 - Aucun tarif, aucun appel à nous contacter.`,
-  });
-  return text.trim().replace(/^["«]\s*|\s*["»]$/g, "");
+    });
+    corps = text.trim().replace(/^"([\s\S]*)"$/, "$1").trim();
+    const n = longueurX(corps);
+    if (n <= max && n >= min * 0.9) break;
+  }
+  return `${article.titre}\n\n${couperPhrase(corps, max)}\n\n${url}`;
 }
