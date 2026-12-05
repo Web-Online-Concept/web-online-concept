@@ -1,13 +1,19 @@
 import "server-only";
-import { generateText } from "ai";
+import { createAnthropic } from "@ai-sdk/anthropic";
+import { generateText, type LanguageModel } from "ai";
 
-// Traduction d'un article du blog (français vers anglais ou espagnol) par un modèle d'IA, via Vercel AI Gateway.
-// Sur Vercel, l'authentification se fait d'elle-même (OIDC) : aucune clé à gérer. Le résultat est une proposition :
-// rien n'est enregistré tant que Florent ne l'a pas relue et validée.
+// Traduction d'un article du blog (français vers anglais ou espagnol) par un modèle d'IA.
+// Si la variable ANTHROPIC_API_KEY est définie (Vercel), l'appel va directement à l'API Anthropic et utilise le crédit
+// du compte Claude Console. Sinon, il passe par Vercel AI Gateway (authentification OIDC automatique sur Vercel).
+// Le résultat est une proposition : rien n'est enregistré tant que Florent ne l'a pas relue et validée.
 
 export type ChampsArticle = { titre: string; extrait: string; categorie: string; contenu: string };
 
-const MODELE = process.env.MODELE_TRADUCTION || "anthropic/claude-sonnet-5.5";
+function modele(): LanguageModel {
+  const cle = process.env.ANTHROPIC_API_KEY;
+  if (cle) return createAnthropic({ apiKey: cle })(process.env.MODELE_TRADUCTION_ANTHROPIC || "claude-sonnet-5-5");
+  return process.env.MODELE_TRADUCTION || "anthropic/claude-sonnet-5.5";
+}
 
 const CATEGORIES: Record<"en" | "es", Record<string, string>> = {
   en: { IA: "AI", Développement: "Development", Applications: "Apps", Méthode: "Method", Réalisations: "Projects", Actualité: "News" },
@@ -21,7 +27,7 @@ const CONSIGNES: Record<"en" | "es", string> = {
 
 export async function traduireArticle(source: ChampsArticle, langue: "en" | "es"): Promise<ChampsArticle> {
   const { text } = await generateText({
-    model: MODELE,
+    model: modele(),
     maxOutputTokens: 12000,
     instructions: [
       "You translate blog articles for Web Online Concept, a web development and AI studio that writes in the first person plural (« nous »).",
