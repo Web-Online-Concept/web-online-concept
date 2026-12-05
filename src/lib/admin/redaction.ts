@@ -151,7 +151,7 @@ export async function traduireSchemas(schemas: SchemaArticle[], langue: "en" | "
 export async function promptImageIA(article: { titre: string; extrait: string; contenu: string }): Promise<string> {
   const { text } = await generateText({
     model: modeleIA(),
-    maxOutputTokens: 1200,
+    maxOutputTokens: 3000,
     instructions:
       "Tu es directeur artistique. Tu écris, en français, des prompts pour un générateur d'images (ChatGPT, Midjourney…) afin de créer la couverture d'un article de blog. Réponds uniquement par le prompt, sans titre ni commentaire.",
     prompt: `Article :
@@ -195,9 +195,9 @@ export async function postXIA(article: { titre: string; extrait: string; contenu
   const min = Math.max(60, Math.floor(max * 0.85));
   let corps = "";
   for (let essai = 0; essai < 2; essai++) {
-    const { text } = await generateText({
+    const { text, finishReason } = await generateText({
       model: modeleIA(),
-      maxOutputTokens: 600,
+      maxOutputTokens: 3000,
       instructions:
         "Tu écris l'accroche des posts X (Twitter) qui annoncent les articles du blog d'un studio de création de sites et d'applications. Le studio parle en « nous ». Réponds uniquement par l'accroche, sans le titre de l'article, sans lien, sans guillemets autour du texte.",
       prompt: `Article :
@@ -213,8 +213,11 @@ Contraintes :
 - Aucun tarif, aucun appel à nous contacter.`,
     });
     corps = text.trim().replace(/^"([\s\S]*)"$/, "$1").trim();
+    if (!corps) console.error("[post-x] accroche vide", finishReason);
     const n = longueurX(corps);
     if (n <= max && n >= min * 0.9) break;
   }
+  // Accroche vide malgré deux essais : le résumé de l'article prend sa place
+  if (!corps) corps = article.extrait;
   return `${article.titre}\n\n${couperPhrase(corps, max)}\n\n${url}`;
 }
