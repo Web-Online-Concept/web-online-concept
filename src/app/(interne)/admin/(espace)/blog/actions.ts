@@ -6,8 +6,9 @@ import { exigerAdmin } from "@/lib/admin/acces";
 import { optimiserCouverture } from "@/lib/admin/couverture";
 import { causeErreur } from "@/lib/admin/ia";
 import { texteOuNull } from "@/lib/admin/lignes";
-import { postXIA, promptImageIA, proposerSujetsIA, redigerArticleIA, type ArticleExistant, type IdeeSujet } from "@/lib/admin/redaction";
-import { relierLiensInternes, slugifier, traduireArticle, type ChampsArticle } from "@/lib/admin/traduction";
+import { postXIA, promptImageIA, proposerSujetsIA, redigerArticleIA, traduireSchemas, type ArticleExistant, type IdeeSujet } from "@/lib/admin/redaction";
+import { dessinerSchema, type SchemaArticle } from "@/lib/admin/schemas";
+import { relierLiensInternes, schemasDansLaLangue, slugifier, traduireArticle, type ChampsArticle } from "@/lib/admin/traduction";
 import { URL_SITE } from "@/lib/emails/modeles";
 
 const TYPES_IMAGE: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
@@ -168,7 +169,7 @@ export async function proposerTraduction(_e: EtatProposition, formData: FormData
       { titre: a.titre ?? "", extrait: a.extrait ?? "", categorie: a.categorie ?? "", contenu: a.contenu ?? "" },
       langue,
     );
-    const contenu = relierLiensInternes(t.contenu, langue, await correspondances(sb, langue));
+    const contenu = schemasDansLaLangue(relierLiensInternes(t.contenu, langue, await correspondances(sb, langue)), langue);
     return { statut: "ok", champs: { ...t, contenu, slug: slugifier(t.titre) }, jeton: Date.now() };
   } catch (e) {
     console.error("[traduction]", e);
@@ -208,35 +209,63 @@ export async function proposerSujets(_e: EtatSujets, formData: FormData): Promis
 
 export type EtatRedaction = { statut: "initial" | "erreur"; message?: string };
 
-// Rédige l'article en français, l'enregistre en brouillon, puis prépare ses traductions anglaise et espagnole
+// Remplace les repères [[schema-n]] par les schémas dessinés et envoyés dans le stockage ; repère sans schéma retiré
+async function placerSchemas(sb: ClientSb, contenu: string, schemas: SchemaArticle[], articleId: string, langue: "fr" | "en" | "es") {
+  let c = contenu;
+  for (let i = 0; i < schemas.length; i++) {
+    const repere = new RegExp(`^[ \\t]*\\[\\[schema-${i + 1}\\]\\][ \\t]*$`, "m");
+    if (!repere.test(c)) continue;
+    let ligne = "";
+    try {
+      const chemin = `blog/schemas/${articleId}-${i + 1}-${langue}.webp`;
+      const { error } = await sb.storage
+        .from("medias")
+        .upload(chemin, await dessinerSchema(schemas[i]), { contentType: "image/webp", cacheControl: "31536000", upsert: true });
+      if (error) throw new Error(error.message);
+      ligne = `![${schemas[i].alt.replace(/[[\]]/g, "")}](${sb.storage.from("medias").getPublicUrl(chemin).data.publicUrl})`;
+    } catch (e) {
+      console.error("[schema]", e);
+    }
+    c = c.replace(repere, ligne);
+  }
+  return c.replace(/^[ \t]*\[\[schema-\d+\]\][ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n");
+}
+
+// Rédige l'article en français avec ses schémas, l'enregistre en brouillon, puis prépare ses traductions anglaise et
+// espagnole (textes et schémas), visibles seulement une fois l'article publié
 export async function redigerAvecIA(_e: EtatRedaction, formData: FormData): Promise<EtatRedaction> {
   const sb = await exigerAdmin();
   const sujet = String(formData.get("sujet") ?? "").trim().slice(0, 300);
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 4000);
   if (!sujet) return { statut: "erreur", message: "Indiquez le sujet de l'article." };
 
-  let id: string;
+  const id = crypto.randomUUID();
   let traductionsOk = true;
   try {
     const existants = await articlesExistants(sb);
     const a = await redigerArticleIA(sujet, notes, existants);
     const { data: slugs } = await sb.from("articles").select("slug");
     const slug = adresseLibre(slugifier(a.slug || a.titre), new Set((slugs ?? []).map((x) => x.slug as string)));
-    const { data, error } = await sb
-      .from("articles")
-      .insert({ titre: a.titre, slug, extrait: a.extrait, categorie: a.categorie, contenu: a.contenu, publie: false })
-      .select("id")
-      .single();
-    if (error || !data) throw new Error(error?.message ?? "Enregistrement impossible");
-    id = data.id as string;
 
-    // Traductions en parallèle, enregistrées elles aussi : elles ne sont visibles qu'une fois l'article publié
+    // Traductions (texte avec repères, puis schémas traduits) préparées pendant le dessin des schémas français
+    const traductions = (["en", "es"] as const).map(async (langue) => {
+      const [t, schemasT] = await Promise.all([
+        traduireArticle({ titre: a.titre, extrait: a.extrait, categorie: a.categorie, contenu: a.contenu }, langue),
+        traduireSchemas(a.schemas, langue).catch(() => a.schemas),
+      ]);
+      const contenu = await placerSchemas(sb, relierLiensInternes(t.contenu, langue, await correspondances(sb, langue)), schemasT, id, langue);
+      return { langue, t, contenu };
+    });
+
+    const contenuFr = await placerSchemas(sb, a.contenu, a.schemas, id, "fr");
+    const { error } = await sb.from("articles").insert({ id, titre: a.titre, slug, extrait: a.extrait, categorie: a.categorie, contenu: contenuFr, publie: false });
+    if (error) throw new Error(error.message);
+
     const resultats = await Promise.allSettled(
-      (["en", "es"] as const).map(async (langue) => {
-        const t = await traduireArticle({ titre: a.titre, extrait: a.extrait, categorie: a.categorie, contenu: a.contenu }, langue);
+      traductions.map(async (p) => {
+        const { langue, t, contenu } = await p;
         const { data: pris } = await sb.from("articles_traductions").select("slug").eq("langue", langue);
         const slugT = adresseLibre(slugifier(t.titre), new Set((pris ?? []).map((x) => x.slug as string)));
-        const contenu = relierLiensInternes(t.contenu, langue, await correspondances(sb, langue));
         const { error: errT } = await sb.from("articles_traductions").upsert(
           { article_id: id, langue, titre: t.titre, slug: slugT, extrait: t.extrait, categorie: t.categorie, contenu, modifie_le: new Date().toISOString() },
           { onConflict: "article_id,langue" },

@@ -26,6 +26,7 @@ export async function traduireArticle(source: ChampsArticle, langue: "en" | "es"
       "Rules:",
       "- Keep the Markdown structure exactly: headings, lists, bold, italics, links, images, tables, line breaks.",
       "- Never change URLs, image paths or code. Translate link texts and image alt texts.",
+      "- Keep illustration markers such as [[schema-1]] exactly as they are, on their own line, at the same place.",
       "- Keep brand and product names as they are (Web Online Concept, MemoDay, ChatGPT, Claude, Perplexity, Google…).",
       "- Adapt French typography to the target language (no space before ? ! : ;).",
       "- Do not add, remove or summarise anything.",
@@ -60,4 +61,9 @@ export function relierLiensInternes(contenu: string, langue: "en" | "es", corres
     const traduit = correspondances.get(slug);
     return traduit ? `](/${langue}/blog/${traduit})` : tout;
   });
+}
+
+// Schémas dessinés par le site : la version française d'un schéma (…-fr.webp) a ses versions -en et -es au même endroit
+export function schemasDansLaLangue(contenu: string, langue: "en" | "es") {
+  return contenu.replace(/(\/blog\/schemas\/[a-z0-9-]+-\d+)-fr\.webp/g, `$1-${langue}.webp`);
 }
