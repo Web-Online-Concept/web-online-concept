@@ -21,8 +21,11 @@ async function Contenu() {
   return (
     <>
       <TitrePage titre="Blog" description="Articles en français, avec leurs traductions en anglais et en espagnol. Un article n'apparaît dans une langue que s'il y est traduit.">
-        <BoutonLien href="/admin/blog/nouveau" icone="plus">
+        <BoutonLien href="/admin/blog/nouveau" icone="plus" variante="secondaire">
           Nouvel article
+        </BoutonLien>
+        <BoutonLien href="/admin/blog/ia" icone="etincelle">
+          Rédiger avec l&apos;IA
         </BoutonLien>
       </TitrePage>
       {articles.length === 0 ? (

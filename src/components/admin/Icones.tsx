@@ -118,6 +118,19 @@ const TRACES = {
       <path d="M4 12.5h9a7 7 0 0 1 7 7" />
     </>
   ),
+  etincelle: <path d="M12 3l2.1 6.1L20 11l-5.9 1.9L12 19l-2.1-6.1L4 11l5.9-1.9z" />,
+  idee: (
+    <>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+    </>
+  ),
+  copier: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2.5" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
   archive: (
     <>
       <rect x="3" y="4" width="18" height="4.5" rx="1.5" />

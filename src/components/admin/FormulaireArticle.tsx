@@ -47,7 +47,7 @@ export default function FormulaireArticle({ action, valeurs }: { action: (f: For
       >
         <textarea id="contenu" name="contenu" rows={20} defaultValue={valeurs.contenu} className={`${classeChamp} font-mono text-[14px] leading-relaxed`} />
       </Champ>
-      <Champ libelle="Image de couverture (facultatif)" htmlFor="image" aide="JPG, PNG ou WebP, 3,5 Mo au maximum, format paysage.">
+      <Champ libelle="Image de couverture (facultatif)" htmlFor="image" aide="JPG, PNG ou WebP, 3,5 Mo au maximum. Recadrée en 16:9 et optimisée automatiquement.">
         <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="text-[15px]" />
       </Champ>
       {valeurs.image_url && (

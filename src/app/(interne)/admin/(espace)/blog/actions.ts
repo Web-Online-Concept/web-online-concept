@@ -3,10 +3,41 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigerAdmin } from "@/lib/admin/acces";
+import { optimiserCouverture } from "@/lib/admin/couverture";
+import { causeErreur } from "@/lib/admin/ia";
 import { texteOuNull } from "@/lib/admin/lignes";
-import { slugifier, traduireArticle, type ChampsArticle } from "@/lib/admin/traduction";
+import { postXIA, promptImageIA, proposerSujetsIA, redigerArticleIA, type ArticleExistant, type IdeeSujet } from "@/lib/admin/redaction";
+import { relierLiensInternes, slugifier, traduireArticle, type ChampsArticle } from "@/lib/admin/traduction";
+import { URL_SITE } from "@/lib/emails/modeles";
 
 const TYPES_IMAGE: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+
+type ClientSb = Awaited<ReturnType<typeof exigerAdmin>>;
+
+// Couverture recadrée en 16:9 et convertie en WebP 1600 x 900 ; fichier d'origine envoyé tel quel si la conversion échoue
+async function envoyerCouverture(sb: ClientSb, image: File, slug: string, ext: string) {
+  try {
+    const webp = await optimiserCouverture(image);
+    const chemin = `blog/${slug}-${Date.now()}.webp`;
+    const { error } = await sb.storage.from("medias").upload(chemin, webp, { contentType: "image/webp", cacheControl: "31536000" });
+    return { chemin, error };
+  } catch (e) {
+    console.error("[couverture]", e);
+    const chemin = `blog/${slug}-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from("medias").upload(chemin, image, { contentType: image.type, cacheControl: "31536000" });
+    return { chemin, error };
+  }
+}
+
+// Correspondance adresse française -> adresse traduite, pour relier les liens internes d'une traduction
+async function correspondances(sb: ClientSb, langue: "en" | "es") {
+  const [{ data: fr }, { data: tr }] = await Promise.all([
+    sb.from("articles").select("id, slug"),
+    sb.from("articles_traductions").select("article_id, slug").eq("langue", langue),
+  ]);
+  const parId = new Map((tr ?? []).map((t) => [t.article_id as string, t.slug as string]));
+  return new Map((fr ?? []).flatMap((a) => (parId.has(a.id) ? [[a.slug as string, parId.get(a.id)!] as [string, string]] : [])));
+}
 
 export async function enregistrerArticle(formData: FormData) {
   const sb = await exigerAdmin();
@@ -34,8 +65,7 @@ export async function enregistrerArticle(formData: FormData) {
     const ext = TYPES_IMAGE[image.type];
     if (!ext) erreur("Image refusée : utilisez un fichier JPG, PNG, WebP ou AVIF.");
     if (image.size > 3.5 * 1024 * 1024) erreur("Image trop lourde : 3,5 Mo au maximum.");
-    const chemin = `blog/${slug}-${Date.now()}.${ext}`;
-    const { error } = await sb.storage.from("medias").upload(chemin, image, { contentType: image.type, cacheControl: "31536000" });
+    const { chemin, error } = await envoyerCouverture(sb, image, slug, ext!);
     if (error) erreur(`Envoi de l'image impossible : ${error.message}`);
     champs.image_url = sb.storage.from("medias").getPublicUrl(chemin).data.publicUrl;
   } else if (formData.get("retirer_image") === "oui") {
@@ -100,8 +130,7 @@ export async function enregistrerTraduction(formData: FormData) {
     const ext = TYPES_IMAGE[image.type];
     if (!ext) erreur("Image refusée : utilisez un fichier JPG, PNG, WebP ou AVIF.");
     if (image.size > 3.5 * 1024 * 1024) erreur("Image trop lourde : 3,5 Mo au maximum.");
-    const chemin = `blog/${slug}-${Date.now()}.${ext}`;
-    const { error } = await sb.storage.from("medias").upload(chemin, image, { contentType: image.type, cacheControl: "31536000" });
+    const { chemin, error } = await envoyerCouverture(sb, image, slug, ext!);
     if (error) erreur(`Envoi de l'image impossible : ${error.message}`);
     champs.image_url = sb.storage.from("medias").getPublicUrl(chemin).data.publicUrl;
   } else if (formData.get("retirer_image") === "oui") {
@@ -139,14 +168,121 @@ export async function proposerTraduction(_e: EtatProposition, formData: FormData
       { titre: a.titre ?? "", extrait: a.extrait ?? "", categorie: a.categorie ?? "", contenu: a.contenu ?? "" },
       langue,
     );
-    return { statut: "ok", champs: { ...t, slug: slugifier(t.titre) }, jeton: Date.now() };
+    const contenu = relierLiensInternes(t.contenu, langue, await correspondances(sb, langue));
+    return { statut: "ok", champs: { ...t, contenu, slug: slugifier(t.titre) }, jeton: Date.now() };
   } catch (e) {
     console.error("[traduction]", e);
-    // Cause technique affichée à l'administrateur (nom et message de l'erreur, sans données de l'article)
-    const cause = e instanceof Error ? `${e.name} : ${e.message}`.replace(/\s+/g, " ").slice(0, 300) : "erreur inconnue";
     return {
       statut: "erreur",
-      message: `La traduction automatique n'a pas abouti. Réessayez dans un instant, ou traduisez à la main. Cause : ${cause}`,
+      message: `La traduction automatique n'a pas abouti. Réessayez dans un instant, ou traduisez à la main. Cause : ${causeErreur(e)}`,
     };
+  }
+}
+
+// ---------- Rédaction assistée par l'IA ----------
+
+async function articlesExistants(sb: ClientSb): Promise<ArticleExistant[]> {
+  const { data } = await sb.from("articles").select("titre, slug, extrait").order("cree_le", { ascending: false }).limit(60);
+  return (data ?? []) as ArticleExistant[];
+}
+
+// Adresse libre : ajoute -2, -3… si elle est déjà prise
+function adresseLibre(base: string, prises: Set<string>) {
+  let slug = base || "article";
+  for (let i = 2; prises.has(slug); i++) slug = `${base}-${i}`;
+  return slug;
+}
+
+export type EtatSujets = { statut: "initial" | "ok" | "erreur"; idees?: IdeeSujet[]; message?: string; jeton?: number };
+
+export async function proposerSujets(_e: EtatSujets, formData: FormData): Promise<EtatSujets> {
+  const sb = await exigerAdmin();
+  try {
+    const idees = await proposerSujetsIA(await articlesExistants(sb), String(formData.get("piste") ?? "").trim().slice(0, 300));
+    return { statut: "ok", idees, jeton: Date.now() };
+  } catch (e) {
+    console.error("[sujets]", e);
+    return { statut: "erreur", message: `Les idées de sujets n'ont pas pu être proposées. Réessayez dans un instant. Cause : ${causeErreur(e)}` };
+  }
+}
+
+export type EtatRedaction = { statut: "initial" | "erreur"; message?: string };
+
+// Rédige l'article en français, l'enregistre en brouillon, puis prépare ses traductions anglaise et espagnole
+export async function redigerAvecIA(_e: EtatRedaction, formData: FormData): Promise<EtatRedaction> {
+  const sb = await exigerAdmin();
+  const sujet = String(formData.get("sujet") ?? "").trim().slice(0, 300);
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 4000);
+  if (!sujet) return { statut: "erreur", message: "Indiquez le sujet de l'article." };
+
+  let id: string;
+  let traductionsOk = true;
+  try {
+    const existants = await articlesExistants(sb);
+    const a = await redigerArticleIA(sujet, notes, existants);
+    const { data: slugs } = await sb.from("articles").select("slug");
+    const slug = adresseLibre(slugifier(a.slug || a.titre), new Set((slugs ?? []).map((x) => x.slug as string)));
+    const { data, error } = await sb
+      .from("articles")
+      .insert({ titre: a.titre, slug, extrait: a.extrait, categorie: a.categorie, contenu: a.contenu, publie: false })
+      .select("id")
+      .single();
+    if (error || !data) throw new Error(error?.message ?? "Enregistrement impossible");
+    id = data.id as string;
+
+    // Traductions en parallèle, enregistrées elles aussi : elles ne sont visibles qu'une fois l'article publié
+    const resultats = await Promise.allSettled(
+      (["en", "es"] as const).map(async (langue) => {
+        const t = await traduireArticle({ titre: a.titre, extrait: a.extrait, categorie: a.categorie, contenu: a.contenu }, langue);
+        const { data: pris } = await sb.from("articles_traductions").select("slug").eq("langue", langue);
+        const slugT = adresseLibre(slugifier(t.titre), new Set((pris ?? []).map((x) => x.slug as string)));
+        const contenu = relierLiensInternes(t.contenu, langue, await correspondances(sb, langue));
+        const { error: errT } = await sb.from("articles_traductions").upsert(
+          { article_id: id, langue, titre: t.titre, slug: slugT, extrait: t.extrait, categorie: t.categorie, contenu, modifie_le: new Date().toISOString() },
+          { onConflict: "article_id,langue" },
+        );
+        if (errT) throw new Error(errT.message);
+      }),
+    );
+    resultats.forEach((r) => r.status === "rejected" && console.error("[redaction:traduction]", r.reason));
+    traductionsOk = resultats.every((r) => r.status === "fulfilled");
+  } catch (e) {
+    console.error("[redaction]", e);
+    return { statut: "erreur", message: `La rédaction n'a pas abouti. Réessayez dans un instant. Cause : ${causeErreur(e)}` };
+  }
+  updateTag("articles");
+  redirect(`/admin/blog/${id}?redige=${traductionsOk ? "1" : "partiel"}`);
+}
+
+export type EtatTexteIA = { statut: "initial" | "ok" | "erreur"; texte?: string; message?: string; jeton?: number };
+
+async function articlePourOutils(sb: ClientSb, formData: FormData) {
+  const { data } = await sb.from("articles").select("titre, slug, extrait, contenu").eq("id", String(formData.get("article_id") ?? "")).maybeSingle();
+  return data;
+}
+
+export async function proposerPromptImage(_e: EtatTexteIA, formData: FormData): Promise<EtatTexteIA> {
+  const sb = await exigerAdmin();
+  const a = await articlePourOutils(sb, formData);
+  if (!a) return { statut: "erreur", message: "Article introuvable." };
+  try {
+    const texte = await promptImageIA({ titre: a.titre ?? "", extrait: a.extrait ?? "", contenu: a.contenu ?? "" });
+    return { statut: "ok", texte, jeton: Date.now() };
+  } catch (e) {
+    console.error("[prompt-image]", e);
+    return { statut: "erreur", message: `Le prompt n'a pas pu être proposé. Cause : ${causeErreur(e)}` };
+  }
+}
+
+export async function proposerPostX(_e: EtatTexteIA, formData: FormData): Promise<EtatTexteIA> {
+  const sb = await exigerAdmin();
+  const a = await articlePourOutils(sb, formData);
+  if (!a) return { statut: "erreur", message: "Article introuvable." };
+  try {
+    const texte = await postXIA({ titre: a.titre ?? "", extrait: a.extrait ?? "", contenu: a.contenu ?? "" });
+    return { statut: "ok", texte: `${texte}\n${URL_SITE}/blog/${a.slug}`, jeton: Date.now() };
+  } catch (e) {
+    console.error("[post-x]", e);
+    return { statut: "erreur", message: `Le post n'a pas pu être proposé. Cause : ${causeErreur(e)}` };
   }
 }

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import BoutonConfirmer from "@/components/admin/BoutonConfirmer";
 import FormulaireArticle from "@/components/admin/FormulaireArticle";
 import FormulaireTraduction from "@/components/admin/FormulaireTraduction";
+import OutilsArticle from "@/components/admin/OutilsArticle";
 import { Icone } from "@/components/admin/Icones";
 import { Alerte, Carte, Chargement, classeBoutonSecondaire, Pastille, TitrePage } from "@/components/admin/ui";
 import { Drapeau } from "@/components/site/Langue";
@@ -14,8 +15,10 @@ import { NOMS_LANGUES, type Langue } from "@/lib/i18n/chemins";
 import { enregistrerArticle, enregistrerTraduction, supprimerArticle, supprimerTraduction } from "../actions";
 
 export const metadata = { title: "Article" };
+// Rédaction et traductions par l'IA : jusqu'à deux ou trois minutes
+export const maxDuration = 300;
 
-type Sp = { erreur?: string; enregistre?: string; supprime?: string; langue?: string };
+type Sp = { erreur?: string; enregistre?: string; supprime?: string; langue?: string; redige?: string };
 
 async function Contenu({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Sp> }) {
   const sb = await exigerAdmin();
@@ -90,6 +93,15 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
           </Alerte>
         </div>
       )}
+      {sp.redige && langue === "fr" && (
+        <div className="mb-5">
+          <Alerte ton="succes">
+            {sp.redige === "partiel"
+              ? "Article rédigé et enregistré en brouillon. Une traduction n'a pas pu être préparée : proposez-la depuis son onglet."
+              : "Article rédigé et enregistré en brouillon, avec ses versions anglaise et espagnole. Relisez-le, ajoutez une couverture, puis cochez « Publier sur le site »."}
+          </Alerte>
+        </div>
+      )}
       {sp.supprime && (
         <div className="mb-5">
           <Alerte>Traduction supprimée : l&apos;article n&apos;est plus proposé dans cette langue.</Alerte>
@@ -158,6 +170,15 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
           )}
         </Carte>
       </div>
+
+      {langue === "fr" && (
+        <div className="mt-5">
+          <Carte>
+            <h2 className="mb-4 text-lg font-semibold">Couverture et partage</h2>
+            <OutilsArticle articleId={id} publie={a.publie} />
+          </Carte>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-wrap gap-3">
         {langue === "fr" ? (
