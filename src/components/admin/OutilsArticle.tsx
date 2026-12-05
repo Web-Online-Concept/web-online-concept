@@ -13,7 +13,7 @@ function longueurX(texte: string) {
   return [...sansLiens].reduce((n, c) => n + ((c.codePointAt(0) ?? 0) > 0x2fff ? 2 : 1), 0);
 }
 
-function Copier({ texte }: { texte: string }) {
+export function Copier({ texte }: { texte: string }) {
   const [copie, setCopie] = useState(false);
   return (
     <button

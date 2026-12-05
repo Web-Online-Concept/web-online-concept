@@ -13,7 +13,7 @@ async function Contenu() {
     <>
       <TitrePage
         titre="Assistant"
-        description="Écrivez ou dictez : je consulte vos données et je prépare les créations. Rien n'est enregistré sans votre confirmation, et tout est créé en brouillon."
+        description="Écrivez ou dictez : je consulte vos données et je prépare devis, factures, articles et e-mails. Rien n'est enregistré sans votre confirmation, et tout est créé en brouillon."
       />
       <Assistant />
     </>
