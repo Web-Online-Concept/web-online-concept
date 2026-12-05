@@ -142,6 +142,11 @@ export async function proposerTraduction(_e: EtatProposition, formData: FormData
     return { statut: "ok", champs: { ...t, slug: slugifier(t.titre) }, jeton: Date.now() };
   } catch (e) {
     console.error("[traduction]", e);
-    return { statut: "erreur", message: "La traduction automatique n'a pas abouti. Réessayez dans un instant, ou traduisez à la main." };
+    // Cause technique affichée à l'administrateur (nom et message de l'erreur, sans données de l'article)
+    const cause = e instanceof Error ? `${e.name} : ${e.message}`.replace(/\s+/g, " ").slice(0, 300) : "erreur inconnue";
+    return {
+      statut: "erreur",
+      message: `La traduction automatique n'a pas abouti. Réessayez dans un instant, ou traduisez à la main. Cause : ${cause}`,
+    };
   }
 }
