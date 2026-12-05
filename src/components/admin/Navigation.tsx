@@ -12,7 +12,12 @@ export type Compteurs = { messages?: number; retards?: number };
 type Lien = { href: string; libelle: string; icone: NomIcone; compteur?: keyof Compteurs };
 
 const GROUPES: { titre?: string; liens: Lien[] }[] = [
-  { liens: [{ href: "/admin", libelle: "Tableau de bord", icone: "tableau" }] },
+  {
+    liens: [
+      { href: "/admin", libelle: "Tableau de bord", icone: "tableau" },
+      { href: "/admin/assistant", libelle: "Assistant", icone: "etincelle" },
+    ],
+  },
   {
     titre: "Activité",
     liens: [
@@ -37,14 +42,15 @@ const GROUPES: { titre?: string; liens: Lien[] }[] = [
   },
 ];
 
-// Barre d'onglets du téléphone : les quatre rubriques du quotidien, le reste sous « Plus »
+// Barre d'onglets du téléphone : les quatre rubriques du quotidien (l'assistant au centre), le reste sous « Plus »
 const ONGLETS: Lien[] = [
   { href: "/admin", libelle: "Accueil", icone: "tableau" },
   { href: "/admin/factures", libelle: "Factures", icone: "factures", compteur: "retards" },
-  { href: "/admin/devis", libelle: "Devis", icone: "devis" },
+  { href: "/admin/assistant", libelle: "Assistant", icone: "etincelle" },
   { href: "/admin/messages", libelle: "Messages", icone: "messages", compteur: "messages" },
 ];
 const AUTRES: Lien[] = [
+  { href: "/admin/devis", libelle: "Devis", icone: "devis" },
   { href: "/admin/clients", libelle: "Clients", icone: "clients" },
   { href: "/admin/urssaf", libelle: "URSSAF", icone: "urssaf" },
   { href: "/admin/exports", libelle: "Exports", icone: "exports" },

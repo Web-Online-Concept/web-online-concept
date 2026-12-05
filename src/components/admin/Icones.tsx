@@ -131,6 +131,13 @@ const TRACES = {
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
     </>
   ),
+  micro: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+    </>
+  ),
+  envoyer: <path d="M4 12l16-8-6 16-2.5-6.5zM11.5 13.5L20 4" />,
   archive: (
     <>
       <rect x="3" y="4" width="18" height="4.5" rx="1.5" />
