@@ -7,7 +7,7 @@ import { REALISATIONS, SITE, type Visuel } from "@/lib/contenu";
 import { contenu, realisationDe } from "@/lib/i18n/contenu";
 import { chemin } from "@/lib/i18n/chemins";
 import { t } from "@/lib/i18n/langue";
-import { ID_ENTREPRISE, jsonLd, metaPage, versions } from "@/lib/seo";
+import { ID_ENTREPRISE, jsonLd, metaPage, resume, versions } from "@/lib/seo";
 
 export function generateStaticParams() {
   return REALISATIONS.map((r) => ({ slug: r.slug }));
@@ -26,7 +26,13 @@ export async function generateMetadata({
   const c = await contenu();
   const r = realisationDe(c, slug);
   if (!r) return {};
-  return metaPage(c.l, r.nom, r.accroche, versions("realisations", r.slug));
+  // « MemoDay : application web et mobile, produit maison » ; Google affiche le nom du site à part
+  const type = c.l === "en" ? r.type : r.type.charAt(0).toLowerCase() + r.type.slice(1);
+  const titre = `${r.nom}${c.l === "fr" ? "\u00a0:" : ":"} ${type}`;
+  return metaPage(c.l, titre, resume(`${r.accroche} ${r.realise[0] ?? ""}`), versions("realisations", r.slug), {
+    titreAbsolu: true,
+    image: { url: `/og/realisation/${r.slug}?l=${c.l}`, width: 1200, height: 630, alt: `${r.nom}, ${r.type}` },
+  });
 }
 
 // Répartit les captures (hors capture principale) en groupes qui illustrent la fiche :
@@ -105,7 +111,9 @@ export default async function PageRealisation({
       },
       {
         "@type": "CreativeWork",
+        "@id": `${SITE.url}${chemin(l, "realisations", r.slug)}#projet`,
         inLanguage: l,
+        mainEntityOfPage: `${SITE.url}${chemin(l, "realisations", r.slug)}`,
         name: r.nom,
         headline: r.accroche,
         description: r.besoin,

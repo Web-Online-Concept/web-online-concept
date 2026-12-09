@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions, ID_ENTREPRISE } from "@/lib/seo";
 import { AppelFinal, Conteneur, EnTetePage } from "@/components/site/Blocs";
 import DefilementEcrans from "@/components/site/DefilementEcrans";
 import EventailApplication from "@/components/site/EventailApplication";
@@ -37,8 +37,9 @@ const OUTILS = [
 const TEXTES = {
   fr: {
     titre: "À propos",
+    seo: "À propos du studio de développement web et IA",
     description:
-      "Web Online Concept, studio de développement web et d'intelligence artificielle depuis 2009 : un interlocuteur unique, la capacité de production d'une équipe entière.",
+      "Studio de développement web et d'intelligence artificielle depuis 2009 : un interlocuteur unique, avec la capacité de production d'une équipe entière.",
     chiffres: [
       "création du studio",
       "sites créés",
@@ -87,6 +88,7 @@ const TEXTES = {
   },
   en: {
     titre: "About",
+    seo: "About our web development and AI studio",
     description:
       "Web Online Concept, a web development and artificial intelligence studio since 2009: a single point of contact, with the production capacity of an entire team.",
     chiffres: [
@@ -137,6 +139,7 @@ const TEXTES = {
   },
   es: {
     titre: "Nosotros",
+    seo: "Sobre el estudio de desarrollo web e IA",
     description:
       "Web Online Concept, estudio de desarrollo web e inteligencia artificial desde 2009: un único interlocutor, con la capacidad de producción de un equipo entero.",
     chiffres: [
@@ -190,7 +193,7 @@ const TEXTES = {
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
   const x = t(TEXTES, l);
-  return metaPage(l, x.titre, x.description, versions("a-propos"));
+  return metaPage(l, x.seo, x.description, versions("a-propos"));
 }
 
 const H2 = "text-[clamp(1.8rem,3vw,2.5rem)] font-semibold tracking-tight";
@@ -211,8 +214,14 @@ export default async function APropos() {
   }));
   const NOMS_IA = IA.modeles.map((m) => m.nom);
   const outils = [...OUTILS, x.mobile];
+  const adresse = chemin(l, "a-propos");
+  const donnees = {
+    "@context": "https://schema.org",
+    "@graph": [pageWeb(l, "AboutPage", x.seo, x.description, adresse, { mainEntity: { "@id": ID_ENTREPRISE } }), filAriane(l, [[x.titre, adresse]])],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donnees)} />
       <DefilementEcrans />
       <EnTetePage
         ecran

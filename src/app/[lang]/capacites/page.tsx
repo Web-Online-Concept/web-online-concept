@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions, ID_ENTREPRISE } from "@/lib/seo";
+import { SITE } from "@/lib/contenu";
 import { AppelFinal, Conteneur, EnTetePage } from "@/components/site/Blocs";
 import { PastilleIcone } from "@/components/site/Icones";
 import { CarteFlottante, PhotoCadre } from "@/components/site/Photos";
@@ -17,8 +18,9 @@ import { langue, t } from "@/lib/i18n/langue";
 const TEXTES = {
   fr: {
     titre: "Capacités",
+    seo: "Création de sites, applications et IA sur mesure",
     description:
-      "Sites sur mesure, applications web et mobiles, plateformes à abonnement, IA intégrée, référencement et visibilité IA, back-offices, refonte et suivi, performance et sécurité.",
+      "Sites sur mesure, applications web et mobiles, plateformes à abonnement, IA intégrée, référencement, back-offices et suivi : tout ce que nous réalisons.",
     exemple: "Exemple",
     exemples: "Exemples",
     voir: "Voir la réalisation",
@@ -35,8 +37,9 @@ const TEXTES = {
   },
   en: {
     titre: "Capabilities",
+    seo: "Custom websites, apps and AI integration",
     description:
-      "Custom websites, web and mobile apps, subscription platforms, built-in AI, SEO and AI visibility, back offices, redesign and support, performance and security.",
+      "Custom websites, web and mobile apps, subscription platforms, built-in AI, SEO and AI visibility, back offices and support: everything we build.",
     exemple: "Example",
     exemples: "Examples",
     voir: "View the project",
@@ -53,8 +56,9 @@ const TEXTES = {
   },
   es: {
     titre: "Capacidades",
+    seo: "Sitios web, aplicaciones e IA a medida",
     description:
-      "Sitios a medida, aplicaciones web y móviles, plataformas de suscripción, IA integrada, posicionamiento y visibilidad en las IA, paneles de gestión, rediseño y seguimiento, rendimiento y seguridad.",
+      "Sitios a medida, aplicaciones web y móviles, plataformas de suscripción, IA integrada, posicionamiento, paneles de gestión y seguimiento: lo que realizamos.",
     exemple: "Ejemplo",
     exemples: "Ejemplos",
     voir: "Ver el proyecto",
@@ -74,7 +78,7 @@ const TEXTES = {
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
   const x = t(TEXTES, l);
-  return metaPage(l, x.titre, x.description, versions("capacites"));
+  return metaPage(l, x.seo, x.description, versions("capacites"));
 }
 
 function LigneCapacite({ c, i, contenu: ct, l }: { c: Capacite; i: number; contenu: Contenu; l: Langue }) {
@@ -188,8 +192,26 @@ export default async function Capacites() {
   const x = t(TEXTES, l);
   // Position de l'écran des IA : juste après la capacité « IA intégrée »
   const COUPURE = CAPACITES.findIndex((k) => k.icone === "ia") + 1;
+  const adresse = chemin(l, "capacites");
+  const donnees = {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageWeb(l, "WebPage", x.seo, x.description, adresse, {
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: CAPACITES.map((k, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: { "@type": "Service", name: k.titre, description: k.texte, provider: { "@id": ID_ENTREPRISE }, url: `${SITE.url}${adresse}` },
+          })),
+        },
+      }),
+      filAriane(l, [[x.titre, adresse]]),
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donnees)} />
       <DefilementEcrans />
       <EnTetePage
         ecran

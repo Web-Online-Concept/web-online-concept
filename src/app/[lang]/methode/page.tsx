@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions } from "@/lib/seo";
 import { AppelFinal, BlocEngagements, Conteneur, EnTetePage } from "@/components/site/Blocs";
 import Conviction from "@/components/site/Conviction";
 import DefilementEcrans from "@/components/site/DefilementEcrans";
@@ -7,11 +7,13 @@ import { ANIMATIONS_METHODE } from "@/components/site/illustrations/Methode";
 import { CarteFlottante, PhotoCadre } from "@/components/site/Photos";
 import SceneEnVue from "@/components/site/SceneEnVue";
 import { contenu } from "@/lib/i18n/contenu";
+import { chemin } from "@/lib/i18n/chemins";
 import { langue, t } from "@/lib/i18n/langue";
 
 const TEXTES = {
   fr: {
     titre: "Méthode",
+    seo: "Notre méthode, de l'idée à la mise en ligne",
     description:
       "Une méthode augmentée par l'IA : cadrer vite, produire plus, tout vérifier, faire évoluer. Et des engagements concrets à chaque étape.",
     descendre: "Descendre vers la première étape",
@@ -22,6 +24,7 @@ const TEXTES = {
   },
   en: {
     titre: "Method",
+    seo: "Our method, from idea to launch",
     description:
       "A method augmented by AI: frame it fast, produce more, check everything, keep evolving. And concrete commitments at every step.",
     descendre: "Scroll down to the first step",
@@ -32,6 +35,7 @@ const TEXTES = {
   },
   es: {
     titre: "Método",
+    seo: "Nuestro método, de la idea al lanzamiento",
     description:
       "Un método potenciado por la IA: definir rápido, producir más, verificarlo todo, hacer evolucionar. Y compromisos concretos en cada etapa.",
     descendre: "Bajar a la primera etapa",
@@ -45,14 +49,17 @@ const TEXTES = {
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
   const x = t(TEXTES, l);
-  return metaPage(l, x.titre, x.description, versions("methode"));
+  return metaPage(l, x.seo, x.description, versions("methode"));
 }
 
 export default async function Methode() {
   const { l, IA, METHODE, METHODE_DETAILS, PHOTOS } = await contenu();
   const x = t(TEXTES, l);
+  const adresse = chemin(l, "methode");
+  const donnees = { "@context": "https://schema.org", "@graph": [pageWeb(l, "WebPage", x.seo, x.description, adresse), filAriane(l, [[x.titre, adresse]])] };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donnees)} />
       <DefilementEcrans />
       <EnTetePage
         ecran

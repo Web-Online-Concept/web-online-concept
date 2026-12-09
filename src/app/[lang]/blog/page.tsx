@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions, ID_ENTREPRISE } from "@/lib/seo";
+import { SITE } from "@/lib/contenu";
 import { AppelFinal, Conteneur, EnTetePage } from "@/components/site/Blocs";
 import CouvertureArticle from "@/components/site/CouvertureArticle";
 import { articlesPublies, dateLocale, tempsLecture, type Article } from "@/lib/articles";
@@ -9,7 +10,8 @@ import { langue, t } from "@/lib/i18n/langue";
 
 const TEXTES = {
   fr: {
-    description: "IA, développement web et coulisses des projets : les articles de Web Online Concept.",
+    seo: "Blog : web, IA et applications",
+    description: "IA, développement web, applications et coulisses des projets : des articles clairs pour les dirigeants de TPE, de PME et les indépendants.",
     intro: "IA, développement et coulisses des projets : ce qui change vraiment dans la façon de construire le web.",
     lecture: "min de lecture",
     bientot: "Les premiers articles arrivent très bientôt.",
@@ -18,7 +20,8 @@ const TEXTES = {
     lire: "Lire l'article",
   },
   en: {
-    description: "AI, web development and behind-the-scenes stories from our projects: articles by Web Online Concept.",
+    seo: "Blog: web, AI and apps",
+    description: "AI, web development, apps and behind-the-scenes stories: clear articles for small business owners, managers and freelancers.",
     intro: "AI, development and behind the scenes of our projects: what's really changing in the way the web is built.",
     lecture: "min read",
     bientot: "Our first articles are coming very soon.",
@@ -27,7 +30,8 @@ const TEXTES = {
     lire: "Read the article",
   },
   es: {
-    description: "IA, desarrollo web y entresijos de los proyectos: los artículos de Web Online Concept.",
+    seo: "Blog: web, IA y aplicaciones",
+    description: "IA, desarrollo web, aplicaciones y entresijos de los proyectos: artículos claros para directivos de pymes y profesionales independientes.",
     intro: "IA, desarrollo y entresijos de los proyectos: lo que de verdad cambia en la forma de construir la web.",
     lecture: "min de lectura",
     bientot: "Los primeros artículos llegarán muy pronto.",
@@ -39,7 +43,8 @@ const TEXTES = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
-  return metaPage(l, "Blog", t(TEXTES, l).description, versions("blog"));
+  const x = t(TEXTES, l);
+  return metaPage(l, x.seo, x.description, versions("blog"), { flux: `${chemin(l, "blog")}/rss.xml` });
 }
 
 function Meta({ a, l, clair = false }: { a: Article; l: Langue; clair?: boolean }) {
@@ -59,8 +64,31 @@ export default async function Blog() {
   const x = t(TEXTES, l);
   const articles = await articlesPublies(l);
   const [une, ...suite] = articles;
+  const adresse = chemin(l, "blog");
+  const donnees = {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageWeb(l, "CollectionPage", x.seo, x.description, adresse, {
+        mainEntity: {
+          "@type": "Blog",
+          "@id": `${SITE.url}${adresse}#blog`,
+          name: x.seo,
+          publisher: { "@id": ID_ENTREPRISE },
+          blogPost: articles.map((a) => ({
+            "@type": "BlogPosting",
+            headline: a.titre,
+            url: `${SITE.url}${chemin(l, "blog", a.slug)}`,
+            ...(a.publie_le ? { datePublished: a.publie_le } : {}),
+            ...(a.image_url ? { image: new URL(a.image_url, SITE.url).toString() } : {}),
+          })),
+        },
+      }),
+      filAriane(l, [["Blog", adresse]]),
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donnees)} />
       <EnTetePage illustration="blog" titre="Blog" intro={x.intro} />
       <section className="bg-white py-16 sm:py-20">
         <Conteneur>

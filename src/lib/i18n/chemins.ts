@@ -14,8 +14,10 @@ export function estLangue(x: unknown): x is Langue {
   return typeof x === "string" && (LANGUES as readonly string[]).includes(x);
 }
 
-// Codes complets (Open Graph, hreflang, données structurées, dates)
+// Codes complets (données structurées, dates)
 export const LOCALES: Record<Langue, string> = { fr: "fr-FR", en: "en-US", es: "es-ES" };
+// Balises hreflang : la langue seule, sans pays (le site s'adresse à tous les francophones, anglophones et hispanophones)
+export const HREFLANG: Record<Langue, string> = { fr: "fr", en: "en", es: "es" };
 export const LOCALES_OG: Record<Langue, string> = { fr: "fr_FR", en: "en_US", es: "es_ES" };
 export const NOMS_LANGUES: Record<Langue, string> = { fr: "Français", en: "English", es: "Español" };
 

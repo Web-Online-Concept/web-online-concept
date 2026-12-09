@@ -14,6 +14,8 @@ export type Article = {
   categorie: string;
   image_url: string | null;
   publie_le: string | null;
+  // Dernière modification (texte ou traduction), pour les moteurs de recherche
+  modifie_le: string | null;
   // Adresse (slug) de l'article dans chaque langue où il existe
   slugs: Partial<Record<Langue, string>>;
 };
@@ -26,6 +28,7 @@ type LigneFr = {
   categorie: string;
   image_url: string | null;
   publie_le: string | null;
+  modifie_le: string | null;
   articles_traductions: { langue: Langue; slug: string }[] | null;
 };
 
@@ -37,6 +40,7 @@ type LigneTraduite = {
   contenu: string;
   categorie: string;
   image_url: string | null;
+  modifie_le: string | null;
   articles: (Omit<LigneFr, "titre" | "extrait" | "contenu" | "categorie">) | null;
 };
 
@@ -58,7 +62,7 @@ export async function articlesPublies(l: Langue): Promise<Article[]> {
     if (l === "fr") {
       const { data, error } = await sb
         .from("articles")
-        .select("slug, titre, extrait, contenu, categorie, image_url, publie_le, articles_traductions(langue, slug)")
+        .select("slug, titre, extrait, contenu, categorie, image_url, publie_le, modifie_le, articles_traductions(langue, slug)")
         .eq("publie", true)
         .returns<LigneFr[]>();
       if (error || !data) return [];
@@ -67,7 +71,7 @@ export async function articlesPublies(l: Langue): Promise<Article[]> {
     const { data, error } = await sb
       .from("articles_traductions")
       .select(
-        "langue, slug, titre, extrait, contenu, categorie, image_url, articles!inner(slug, image_url, publie_le, publie, articles_traductions(langue, slug))",
+        "langue, slug, titre, extrait, contenu, categorie, image_url, modifie_le, articles!inner(slug, image_url, publie_le, modifie_le, publie, articles_traductions(langue, slug))",
       )
       .eq("langue", l)
       .eq("articles.publie", true)
@@ -83,6 +87,7 @@ export async function articlesPublies(l: Langue): Promise<Article[]> {
         categorie: t.categorie,
         image_url: t.image_url ?? t.articles!.image_url,
         publie_le: t.articles!.publie_le,
+        modifie_le: [t.modifie_le, t.articles!.modifie_le].filter(Boolean).sort().pop() ?? null,
         slugs: slugsDe(t.articles!.slug, t.articles!.articles_traductions),
       }))
       .sort(recents);

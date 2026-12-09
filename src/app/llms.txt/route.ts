@@ -1,8 +1,10 @@
 import { CAPACITES, ENGAGEMENTS, FAQ, PROJETS_SUR_MESURE, SITE, SITES_CLIENTS } from "@/lib/contenu";
+import { articlesPublies } from "@/lib/articles";
 import { chemin } from "@/lib/i18n/chemins";
 
 // Présentation du studio au format llms.txt, lue par les assistants et moteurs d'IA
-export function GET() {
+export async function GET() {
+  const articles = await articlesPublies("fr");
   const lignes = [
     `# ${SITE.nom}`,
     "",
@@ -27,12 +29,21 @@ export function GET() {
     "## Questions fréquentes",
     ...FAQ.map((q) => `- ${q.question} ${q.reponse}`),
     "",
+    ...(articles.length
+      ? [
+          "## Articles du blog",
+          ...articles.map((a) => `- [${a.titre}](${SITE.url}${chemin("fr", "blog", a.slug)}) : ${a.extrait}`),
+          `- Flux RSS : ${SITE.url}/blog/rss.xml`,
+          "",
+        ]
+      : []),
     "## Pages",
     `- [Capacités](${SITE.url}/capacites)`,
     `- [Méthode](${SITE.url}/methode)`,
     `- [Réalisations](${SITE.url}/realisations)`,
     `- [À propos](${SITE.url}/a-propos)`,
     `- [Questions fréquentes](${SITE.url}/faq)`,
+    `- [Blog](${SITE.url}/blog)`,
     `- [Contact](${SITE.url}/contact)`,
     "",
   ];

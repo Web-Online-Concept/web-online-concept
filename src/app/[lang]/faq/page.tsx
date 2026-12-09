@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { jsonLd, metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions } from "@/lib/seo";
 import { AppelFinal, Conteneur, EnTetePage } from "@/components/site/Blocs";
 import type { Question, ThemeFaq } from "@/lib/contenu";
 import { contenu } from "@/lib/i18n/contenu";
-import { chemin } from "@/lib/i18n/chemins";
+import { chemin, type Langue } from "@/lib/i18n/chemins";
 import { langue, t } from "@/lib/i18n/langue";
 
 const TEXTES = {
   fr: {
     titre: "Questions fréquentes",
+    seo: "Questions fréquentes sur un projet web",
     description:
-      "Délais, autonomie, référencement, visibilité dans les IA, sites multilingues, propriété du site, suivi : les réponses aux questions les plus fréquentes sur un projet avec Web Online Concept.",
+      "Délais, autonomie, référencement, visibilité dans les IA, multilingue, propriété du site, suivi : les réponses aux questions fréquentes sur un projet web.",
     intro: "Délais, autonomie, référencement, suivi : les réponses aux questions que l'on nous pose le plus souvent.",
     themes: "Thèmes",
     autre: "Une autre question ?",
@@ -20,8 +21,9 @@ const TEXTES = {
   },
   en: {
     titre: "Frequently asked questions",
+    seo: "FAQ: your web or app project",
     description:
-      "Timelines, independence, SEO, AI visibility, multilingual websites, ownership, support: answers to the most common questions about a project with Web Online Concept.",
+      "Timelines, independence, SEO, AI visibility, multilingual websites, ownership, support: answers to common questions about a web or app project.",
     intro: "Timelines, independence, SEO, support: answers to the questions we're asked most often.",
     themes: "Topics",
     autre: "Another question?",
@@ -30,8 +32,9 @@ const TEXTES = {
   },
   es: {
     titre: "Preguntas frecuentes",
+    seo: "Preguntas frecuentes sobre un proyecto web",
     description:
-      "Plazos, autonomía, posicionamiento, visibilidad en las IA, sitios multilingües, propiedad del sitio, seguimiento: las respuestas a las preguntas más frecuentes sobre un proyecto con Web Online Concept.",
+      "Plazos, autonomía, posicionamiento, visibilidad en las IA, multilingüe, propiedad, seguimiento: respuestas a las preguntas frecuentes sobre un proyecto web.",
     intro: "Plazos, autonomía, posicionamiento, seguimiento: las respuestas a las preguntas que más nos hacen.",
     themes: "Temas",
     autre: "¿Otra pregunta?",
@@ -43,19 +46,26 @@ const TEXTES = {
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
   const x = t(TEXTES, l);
-  return metaPage(l, x.titre, x.description, versions("faq"));
+  return metaPage(l, x.seo, x.description, versions("faq"));
 }
 
 // Données structurées FAQPage : aident Google et les IA à reprendre les réponses
-const donneesStructurees = (FAQ: Question[]) => ({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQ.map((q) => ({
-    "@type": "Question",
-    name: q.question,
-    acceptedAnswer: { "@type": "Answer", text: q.reponse },
-  })),
-});
+const donneesStructurees = (l: Langue, FAQ: Question[], x: (typeof TEXTES)["fr"]) => {
+  const adresse = chemin(l, "faq");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageWeb(l, "FAQPage", x.seo, x.description, adresse, {
+        mainEntity: FAQ.map((q) => ({
+          "@type": "Question",
+          name: q.question,
+          acceptedAnswer: { "@type": "Answer", text: q.reponse },
+        })),
+      }),
+      filAriane(l, [[x.titre, adresse]]),
+    ],
+  };
+};
 
 // Pictogrammes au trait des thèmes (24 × 24)
 const PICTOS: Record<ThemeFaq, React.ReactNode> = {
@@ -88,7 +98,7 @@ export default async function Faq() {
   const x = t(TEXTES, l);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donneesStructurees(FAQ))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donneesStructurees(l, FAQ, x))} />
       <EnTetePage illustration="faq" titre={x.titre} intro={x.intro} />
 
       <section className="bg-white py-16 sm:py-20">

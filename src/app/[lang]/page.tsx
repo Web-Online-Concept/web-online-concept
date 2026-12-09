@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { alternatesLangues, ID_ENTREPRISE, jsonLd, versions } from "@/lib/seo";
+import { ID_ENTREPRISE, ID_SITE, jsonLd, metaPage, versions } from "@/lib/seo";
 import BlocMethode from "@/components/site/BlocMethode";
 import DefilementEcrans from "@/components/site/DefilementEcrans";
 import SuperpositionMobile from "@/components/site/SuperpositionMobile";
@@ -18,14 +18,22 @@ import {
   Conteneur,
 } from "@/components/site/Blocs";
 import { SITE } from "@/lib/contenu";
-import { contenu, ecransDe, projetsSurMesure, sitesClients } from "@/lib/i18n/contenu";
-import { chemin, LANGUES, LOCALES, type Langue } from "@/lib/i18n/chemins";
+import { CONTENUS, contenu, ecransDe, projetsSurMesure, sitesClients } from "@/lib/i18n/contenu";
+import { chemin, HREFLANG, LANGUES, type Langue } from "@/lib/i18n/chemins";
 import { langue, t } from "@/lib/i18n/langue";
 
+// Titre complet (sans suffixe), description et aperçu de partage de l'accueil
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
-  const v = versions();
-  return { alternates: { canonical: v[l], languages: alternatesLangues(v) } };
+  const titre = t(
+    {
+      fr: "Web Online Concept, studio de développement web et IA",
+      en: "Web Online Concept, web development and AI studio",
+      es: "Web Online Concept, estudio de desarrollo web e IA",
+    },
+    l,
+  );
+  return metaPage(l, titre, CONTENUS[l].SITE.sousTitre, versions(), { titreAbsolu: true });
 }
 
 const TEXTES = {
@@ -95,7 +103,9 @@ const donnees = (l: Langue, CAPACITES: { titre: string; texte: string }[], sousT
       email: SITE.email,
       sameAs: [SITE.x],
       foundingDate: "2009",
-      areaServed: { "@type": "Country", name: "France" },
+      areaServed: [{ "@type": "Country", name: "France" }, "Europe"],
+      knowsLanguage: LANGUES.map((x) => HREFLANG[x]),
+      contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: SITE.email, availableLanguage: ["French", "English", "Spanish"] },
       knowsAbout: CAPACITES.map((c) => c.titre),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
@@ -108,10 +118,11 @@ const donnees = (l: Langue, CAPACITES: { titre: string; texte: string }[], sousT
     },
     {
       "@type": "WebSite",
-      "@id": `${SITE.url}/#site`,
+      "@id": ID_SITE,
       url: SITE.url,
       name: SITE.nom,
-      inLanguage: LANGUES.map((x) => LOCALES[x]),
+      description: sousTitre,
+      inLanguage: LANGUES.map((x) => HREFLANG[x]),
       publisher: { "@id": ID_ENTREPRISE },
     },
   ],

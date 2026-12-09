@@ -27,6 +27,13 @@ const nextConfig: NextConfig = {
   // Anciennes adresses du site (2025) vers les nouvelles pages
   async redirects() {
     return [
+      // Domaine sans www vers www : une seule adresse par page pour les moteurs de recherche
+      {
+        source: "/:chemin*",
+        has: [{ type: "host", value: "web-online-concept.com" }],
+        destination: "https://www.web-online-concept.com/:chemin*",
+        permanent: true,
+      },
       { source: "/infos-tarifs", destination: "/capacites", permanent: true },
       { source: "/demande-devis", destination: "/contact", permanent: true },
       { source: "/devis-gratuit", destination: "/contact", permanent: true },

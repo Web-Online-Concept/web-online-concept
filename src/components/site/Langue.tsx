@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
-import { analyserChemin, chemin, estLangue, LANGUES, LOCALES, NOMS_LANGUES, type Langue } from "@/lib/i18n/chemins";
+import { analyserChemin, chemin, estLangue, HREFLANG, LANGUES, NOMS_LANGUES, type Langue } from "@/lib/i18n/chemins";
 
 // Langue de la page pour les composants client (fournie par la mise en page src/app/[lang]/layout.tsx)
 const ContexteLangue = createContext<Langue>("fr");
@@ -27,7 +27,7 @@ function memoriser(l: Langue) {
 // Adresse de la page en cours dans une autre langue : d'abord la balise hreflang de la page (exacte,
 // y compris pour les articles du blog dont l'adresse est traduite), sinon la table des adresses.
 function adresseDans(cible: Langue, pathname: string) {
-  const lien = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${LOCALES[cible]}"]`);
+  const lien = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${HREFLANG[cible]}"]`);
   // Adresses absolues du domaine de production : seul le chemin compte (aussi en préversion)
   if (lien?.href) return new URL(lien.href).pathname;
   return adresseCalculee(cible, pathname);

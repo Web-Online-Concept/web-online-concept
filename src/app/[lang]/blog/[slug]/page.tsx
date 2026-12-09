@@ -8,7 +8,7 @@ import CouvertureArticle from "@/components/site/CouvertureArticle";
 import Partage from "@/components/site/Partage";
 import { ancre, articleParSlug, articlesPublies, dateLocale, tempsLecture, type Article } from "@/lib/articles";
 import { SITE } from "@/lib/contenu";
-import { chemin, LANGUES, LOCALES, LOCALES_OG, type Langue } from "@/lib/i18n/chemins";
+import { chemin, HREFLANG, LANGUES, LOCALES_OG, type Langue } from "@/lib/i18n/chemins";
 import { langue, t } from "@/lib/i18n/langue";
 import { ID_ENTREPRISE, IMAGE_PARTAGE, jsonLd } from "@/lib/seo";
 
@@ -21,7 +21,7 @@ const TEXTES = {
 // Balises hreflang : une adresse par langue où l'article est traduit (x-default : le français)
 function languesArticle(a: Article) {
   const v: Record<string, string> = {};
-  for (const x of LANGUES) if (a.slugs[x]) v[LOCALES[x]] = chemin(x, "blog", a.slugs[x]);
+  for (const x of LANGUES) if (a.slugs[x]) v[HREFLANG[x]] = chemin(x, "blog", a.slugs[x]);
   if (a.slugs.fr) v["x-default"] = chemin("fr", "blog", a.slugs.fr);
   return v;
 }
@@ -33,9 +33,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
   if (!a) return { title: t(TEXTES, l).introuvable };
   const adresse = chemin(l, "blog", a.slug);
   return {
-    title: a.titre,
+    // Titre seul : Google affiche le nom du site à part
+    title: { absolute: a.titre },
     description: a.extrait,
-    alternates: { canonical: adresse, languages: languesArticle(a) },
+    alternates: { canonical: adresse, languages: languesArticle(a), types: { "application/rss+xml": `${chemin(l, "blog")}/rss.xml` } },
     openGraph: {
       type: "article",
       locale: LOCALES_OG[l],
@@ -44,6 +45,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
       description: a.extrait,
       url: adresse,
       ...(a.publie_le ? { publishedTime: a.publie_le } : {}),
+      ...(a.modifie_le ? { modifiedTime: a.modifie_le } : {}),
+      section: a.categorie,
       images: a.image_url ? [a.image_url] : [IMAGE_PARTAGE],
     },
     twitter: { card: "summary_large_image", title: a.titre, description: a.extrait, images: [a.image_url ?? IMAGE_PARTAGE.url] },
@@ -91,7 +94,10 @@ async function Contenu({ params, l }: { params: Promise<{ slug: string }>; l: La
         description: a.extrait ?? undefined,
         image: a.image_url ? new URL(a.image_url, SITE.url).toString() : `${SITE.url}${IMAGE_PARTAGE.url}`,
         datePublished: a.publie_le ?? undefined,
-        inLanguage: LOCALES[l],
+        dateModified: a.modifie_le ?? a.publie_le ?? undefined,
+        inLanguage: HREFLANG[l],
+        wordCount: a.contenu.split(/\s+/).filter(Boolean).length,
+        isPartOf: { "@id": `${SITE.url}${chemin(l, "blog")}#blog` },
         mainEntityOfPage: adresse,
         author: { "@id": ID_ENTREPRISE },
         publisher: { "@id": ID_ENTREPRISE },

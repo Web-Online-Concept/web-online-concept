@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { metaPage, versions } from "@/lib/seo";
+import { filAriane, jsonLd, metaPage, pageWeb, versions } from "@/lib/seo";
+import { SITE } from "@/lib/contenu";
 import Link from "next/link";
 import {
   AppelFinal,
@@ -15,6 +16,7 @@ import { langue, t } from "@/lib/i18n/langue";
 const TEXTES = {
   fr: {
     titre: "Réalisations",
+    seo: "Réalisations : sites et applications sur mesure",
     description:
       "Applications web et mobiles, galerie d'art, sites avec réservation, sites vitrines d'entreprises : les projets conçus et développés par Web Online Concept.",
     intro:
@@ -30,6 +32,7 @@ const TEXTES = {
   },
   en: {
     titre: "Our work",
+    seo: "Our work: custom websites and apps",
     description:
       "Web and mobile apps, an art gallery, websites with booking, business websites: the projects designed and built by Web Online Concept.",
     intro:
@@ -45,6 +48,7 @@ const TEXTES = {
   },
   es: {
     titre: "Proyectos",
+    seo: "Proyectos: sitios web y aplicaciones a medida",
     description:
       "Aplicaciones web y móviles, una galería de arte, sitios con reserva, sitios corporativos: los proyectos diseñados y desarrollados por Web Online Concept.",
     intro:
@@ -63,15 +67,34 @@ const TEXTES = {
 export async function generateMetadata(): Promise<Metadata> {
   const l = await langue();
   const x = t(TEXTES, l);
-  return metaPage(l, x.titre, x.description, versions("realisations"));
+  return metaPage(l, x.seo, x.description, versions("realisations"));
 }
 
 export default async function Realisations() {
   const c = await contenu();
   const l = c.l;
   const x = t(TEXTES, l);
+  const adresse = chemin(l, "realisations");
+  const donnees = {
+    "@context": "https://schema.org",
+    "@graph": [
+      pageWeb(l, "CollectionPage", x.seo, x.description, adresse, {
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: c.REALISATIONS.map((r, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: r.nom,
+            url: `${SITE.url}${chemin(l, "realisations", r.slug)}`,
+          })),
+        },
+      }),
+      filAriane(l, [[x.titre, adresse]]),
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(donnees)} />
       <EnTetePage illustration="realisations" titre={x.titre} intro={x.intro} />
 
       <section className="bg-ciel py-16 sm:py-20">
