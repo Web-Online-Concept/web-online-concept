@@ -68,6 +68,7 @@ type TexteRealisation = Pick<Realisation, "type" | "accroche" | "besoin" | "real
   alts: string[];
   resume?: Realisation["resume"];
   autresLiens?: Lien[];
+  prive?: string;
 };
 
 const page = (nom: string, titre?: string) => (titre ? `Página «${titre}» del sitio de ${nom}` : `Página de inicio del sitio de ${nom}`);
@@ -97,6 +98,26 @@ const TEXTES: Record<string, TexteRealisation> = {
       { href: "https://apps.apple.com/us/app/memoday-your-memory-for-life/id6831483081", libelle: "App Store" },
       { href: "https://play.google.com/store/apps/details?id=net.memoday.app&hl=es", libelle: "Google Play" },
     ],
+  },
+  "moulin-des-templiers": {
+    type: "Aplicación de equipo a medida para un hotel con spa",
+    client: "Hôtel & Spa Moulin des Templiers",
+    accroche: "El fichaje del hotel en el móvil de cada empleado, y la dirección siguiéndolo todo en directo.",
+    besoin:
+      "El Hôtel & Spa Moulin des Templiers necesitaba un espacio privado para su equipo, empezando por un sistema de fichaje. Cada empleado debía poder fichar desde su propio móvil sin contraseña que recordar, la dirección ver en directo quién está presente, y las horas registrarse conforme al convenio colectivo francés de hostelería y al RGPD.",
+    realise: [
+      "Un espacio de equipo que se instala en el móvil, preparado para acoger otras aplicaciones, solo por invitación, con acceso mediante un código recibido por correo.",
+      "Fichar en un gesto: inicio de turno, pausa, vuelta y fin de turno, con una hora que no se puede modificar desde el móvil.",
+      "Un panel en directo para la dirección: quién está, retrasos, pausas, alertas y actividad.",
+      "Notificaciones a la dirección cuando alguien olvida fichar o ficha desde un dispositivo inusual.",
+      "La validación semanal de las horas por cada empleado, como exige el convenio de hostelería.",
+      "Solicitudes de corrección, informes, exportación a Excel y un resumen imprimible.",
+      "Un registro de cada modificación, la exportación «mis datos» y el borrado automático de los datos tras la salida de un empleado.",
+    ],
+    technos: ["Next.js", "TypeScript", "Supabase", "Tiempo real", "Notificaciones push", "Aplicación instalable"],
+    chiffres: [c("4", "gestos para fichar: entrada, pausa, vuelta, salida"), c("0", "contraseñas: basta un código recibido por correo"), c("10 min", "entre dos comprobaciones automáticas de fichajes olvidados")],
+    prive: "Aplicación privada, reservada al equipo del hotel. Las capturas usan datos ficticios.",
+    alts: ["Panel «En directo» de la dirección", "Pantalla de fichaje de una empleada en turno", "Pantalla «Mi semana» con las horas validadas", "Panel de la dirección en el móvil"],
   },
   "klart-concept": {
     type: "Sitio web de una empresa de reformas",

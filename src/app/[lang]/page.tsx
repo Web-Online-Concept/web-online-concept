@@ -206,7 +206,7 @@ export default async function Accueil() {
               {x.toutes}
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {projetsSurMesure(c).map((r) => (
               <CarteRealisation key={r.slug} r={r} />
             ))}

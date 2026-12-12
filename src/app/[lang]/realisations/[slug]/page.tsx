@@ -118,7 +118,7 @@ export default async function PageRealisation({
         headline: r.accroche,
         description: r.besoin,
         genre: r.type,
-        url: r.site.href,
+        ...(r.prive ? {} : { url: r.site.href }),
         creator: { "@id": ID_ENTREPRISE },
         ...(principal ? { image: `${SITE.url}${principal.src}` } : {}),
       },
@@ -158,14 +158,33 @@ export default async function PageRealisation({
             )}
             {/* Téléphone et tablette : bouton du site sur toute la largeur, liens secondaires dessous, côte à côte */}
             <div className="order-7 mt-7 grid w-full grid-cols-2 gap-3 sm:max-w-md lg:mt-8 lg:flex lg:max-w-none lg:flex-wrap">
-              <a
-                href={r.site.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="col-span-2 rounded-full bg-bleu px-6 py-3 text-center font-medium text-white transition-colors hover:bg-[#3A72FF]"
-              >
-                {x.visiter} {r.site.libelle}
-              </a>
+              {r.prive ? (
+                <p className="col-span-2 flex items-start gap-2.5 text-[15px] leading-relaxed text-[#B8C6D6] lg:max-w-xl">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="mt-0.5 h-5 w-5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                  </svg>
+                  {r.prive}
+                </p>
+              ) : (
+                <a
+                  href={r.site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="col-span-2 rounded-full bg-bleu px-6 py-3 text-center font-medium text-white transition-colors hover:bg-[#3A72FF]"
+                >
+                  {x.visiter} {r.site.libelle}
+                </a>
+              )}
               {r.autresLiens?.map((l) => (
                 <a
                   key={l.href}

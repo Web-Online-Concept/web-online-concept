@@ -102,7 +102,7 @@ export default async function Realisations() {
           <h2 className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-tight text-nuit">
             {x.surMesure}
           </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {projetsSurMesure(c).map((r) => (
               <CarteRealisation key={r.slug} r={r} />
             ))}

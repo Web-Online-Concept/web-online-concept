@@ -69,6 +69,7 @@ type TexteRealisation = Pick<Realisation, "type" | "accroche" | "besoin" | "real
   alts: string[];
   resume?: Realisation["resume"];
   autresLiens?: Lien[];
+  prive?: string;
 };
 
 const page = (nom: string, titre?: string) => (titre ? `“${titre}” page of the ${nom} website` : `Home page of the ${nom} website`);
@@ -97,6 +98,26 @@ const TEXTES: Record<string, TexteRealisation> = {
       { href: "https://apps.apple.com/us/app/memoday-your-memory-for-life/id6831483081", libelle: "App Store" },
       { href: "https://play.google.com/store/apps/details?id=net.memoday.app&hl=en", libelle: "Google Play" },
     ],
+  },
+  "moulin-des-templiers": {
+    type: "Custom team app for a hotel and spa",
+    client: "Hôtel & Spa Moulin des Templiers",
+    accroche: "The hotel's time clock on every employee's phone, and management following everything live.",
+    besoin:
+      "The Hôtel & Spa Moulin des Templiers needed a private space for its team, starting with a time clock. Each employee had to be able to clock in from their own phone with no password to remember, management had to see who is in, live, and working hours had to be recorded in line with the French hotel and restaurant collective agreement and the GDPR.",
+    realise: [
+      "A team space that installs on the phone, ready to host other apps, by invitation only, with sign-in through a code sent by email.",
+      "Clocking in with one tap: start of shift, break, back from break and end of shift, with a time that can't be changed from the phone.",
+      "A live dashboard for management: who is in, late arrivals, breaks, alerts and an activity feed.",
+      "Notifications to management when someone forgets to clock in or out, or clocks in from an unusual device.",
+      "Weekly sign-off of hours by each employee, as required by the hotel and restaurant collective agreement.",
+      "Correction requests, reports, Excel export and a printable statement.",
+      "A log of every change, a “my data” export and automatic deletion of data after an employee leaves.",
+    ],
+    technos: ["Next.js", "TypeScript", "Supabase", "Real time", "Push notifications", "Installable app"],
+    chiffres: [c("4", "taps to clock: in, break, back, out"), c("0", "passwords: a code sent by email is enough"), c("10 min", "between automatic checks for missed clock-ins")],
+    prive: "Private app, for the hotel team only. Screenshots use fictitious data.",
+    alts: ["Management's live dashboard", "Clock-in screen of an employee on shift", "“My week” screen with validated hours", "Management dashboard on a phone"],
   },
   "klart-concept": {
     type: "Website for a renovation company",

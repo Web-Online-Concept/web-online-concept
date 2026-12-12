@@ -89,6 +89,8 @@ export type Realisation = {
   categorie: "sur-mesure" | "client";
   // Pour la liste des sites clients : activité, ville et trois points forts
   resume?: { activite: string; lieu?: string; points: string[] };
+  // Application privée : pas de bouton vers le site, ce texte à la place
+  prive?: string;
 };
 
 export const REALISATIONS: Realisation[] = [
@@ -126,6 +128,40 @@ export const REALISATIONS: Realisation[] = [
       { src: "/realisations/memoday/app-1.webp", alt: "Version mobile du site de MemoDay", l: 659, h: 1280, format: "telephone" },
       { src: "/realisations/memoday/app-2.webp", alt: "Écran « Ma mémoire » de l'application MemoDay", l: 659, h: 1280, format: "telephone" },
       { src: "/realisations/memoday/app-3.webp", alt: "Écran « Documents » de l'application MemoDay", l: 659, h: 1280, format: "telephone" },
+    ],
+  },
+  {
+    slug: "moulin-des-templiers",
+    categorie: "sur-mesure",
+    nom: "Moulin des Templiers",
+    type: "Application d'équipe sur mesure pour un hôtel-spa",
+    client: "Hôtel & Spa Moulin des Templiers",
+    accroche: "La pointeuse de l'hôtel dans le téléphone de chaque salarié, et la direction qui suit tout en direct.",
+    besoin:
+      "L'Hôtel & Spa Moulin des Templiers avait besoin d'un espace privé pour son équipe, à commencer par une pointeuse. Chaque salarié devait pouvoir pointer depuis son propre téléphone sans mot de passe à retenir, la direction suivre les présences en direct, et les heures être tenues dans le respect de la convention des hôtels, cafés et restaurants et du RGPD.",
+    realise: [
+      "Un espace équipe installable sur le téléphone, prêt à accueillir d'autres applications, accessible sur invitation avec une connexion par code reçu par e-mail.",
+      "Le pointage en un geste : début de service, pause, reprise et fin de service, avec une heure impossible à modifier depuis le téléphone.",
+      "Un tableau de bord en direct pour la direction : qui est là, retards, pauses, alertes et fil d'activité.",
+      "Des notifications à la direction en cas d'oubli de pointage ou de pointage depuis un appareil inhabituel.",
+      "La validation des heures par chaque salarié en fin de semaine, comme le prévoit la convention des hôtels, cafés et restaurants.",
+      "Les demandes de correction, les rapports, l'export Excel et un relevé imprimable.",
+      "Un journal de chaque modification, l'export « mes données » et l'effacement automatique des données après le départ d'un salarié.",
+    ],
+    technos: ["Next.js", "TypeScript", "Supabase", "Temps réel", "Notifications push", "Application installable"],
+    chiffres: [
+      { valeur: "4", libelle: "gestes pour pointer : arrivée, pause, reprise, départ" },
+      { valeur: "0", libelle: "mot de passe : un code reçu par e-mail suffit" },
+      { valeur: "10 min", libelle: "entre deux contrôles automatiques des oublis de pointage" },
+    ],
+    site: { href: "https://moulin-templiers.com", libelle: "moulin-templiers.com" },
+    prive: "Application privée, réservée à l'équipe de l'hôtel. Les captures utilisent des données fictives.",
+    teinte: "#D9B26A",
+    visuels: [
+      { src: "/realisations/moulin-des-templiers/site.webp", alt: "Tableau de bord « En direct » de la direction", l: 1600, h: 900, format: "ordinateur" },
+      { src: "/realisations/moulin-des-templiers/app-1.webp", alt: "Écran de pointage d'une salariée en service", l: 659, h: 1280, format: "telephone" },
+      { src: "/realisations/moulin-des-templiers/app-2.webp", alt: "Écran « Ma semaine » avec les heures validées", l: 659, h: 1280, format: "telephone" },
+      { src: "/realisations/moulin-des-templiers/app-3.webp", alt: "Tableau de bord de la direction sur téléphone", l: 659, h: 1280, format: "telephone" },
     ],
   },
   {
