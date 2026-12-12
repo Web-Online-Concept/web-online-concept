@@ -118,6 +118,10 @@ const TEXTES: Record<string, TexteRealisation> = {
     chiffres: [c("4", "gestos para fichar: entrada, pausa, vuelta, salida"), c("0", "contraseñas: basta un código recibido por correo"), c("10 min", "entre dos comprobaciones automáticas de fichajes olvidados")],
     prive: "Aplicación privada, reservada al equipo del hotel. Las capturas usan datos ficticios.",
     alts: ["Panel «En directo» de la dirección", "Pantalla de fichaje de una empleada en turno", "Pantalla «Mi semana» con las horas validadas", "Panel de la dirección en el móvil"],
+    resume: {
+      activite: "Aplicación de equipo y fichaje de un hotel con spa",
+      points: ["Fichaje desde el móvil", "Panel en directo", "Validación semanal de las horas"],
+    },
   },
   "klart-concept": {
     type: "Sitio web de una empresa de reformas",

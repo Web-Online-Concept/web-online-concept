@@ -118,6 +118,10 @@ const TEXTES: Record<string, TexteRealisation> = {
     chiffres: [c("4", "taps to clock: in, break, back, out"), c("0", "passwords: a code sent by email is enough"), c("10 min", "between automatic checks for missed clock-ins")],
     prive: "Private app, for the hotel team only. Screenshots use fictitious data.",
     alts: ["Management's live dashboard", "Clock-in screen of an employee on shift", "“My week” screen with validated hours", "Management dashboard on a phone"],
+    resume: {
+      activite: "Team app and time clock for a hotel and spa",
+      points: ["Clocking in from the phone", "Live dashboard", "Weekly sign-off of hours"],
+    },
   },
   "klart-concept": {
     type: "Website for a renovation company",

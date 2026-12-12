@@ -102,7 +102,7 @@ export default async function Realisations() {
           <h2 className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold tracking-tight text-nuit">
             {x.surMesure}
           </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
             {projetsSurMesure(c).map((r) => (
               <CarteRealisation key={r.slug} r={r} />
             ))}
@@ -229,28 +229,30 @@ export default async function Realisations() {
                       >
                         {x.voir}
                       </Link>
-                      <a
-                        href={r.site.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#CBD5E1] text-[15px] font-medium text-nuit transition-colors hover:border-nuit max-lg:size-11 lg:px-5 lg:py-2.5"
-                      >
-                        {/* Téléphone et tablette : le bouton ne garde que l'icône, le texte reste lu par les lecteurs d'écran */}
-                        <span className="max-lg:sr-only">{x.site}</span>
-                        <svg
-                          viewBox="0 0 24 24"
-                          className="h-4 w-4"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
+                      {!r.prive && (
+                        <a
+                          href={r.site.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#CBD5E1] text-[15px] font-medium text-nuit transition-colors hover:border-nuit max-lg:size-11 lg:px-5 lg:py-2.5"
                         >
-                          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                        </svg>
-                        <span className="sr-only">{x.onglet}</span>
-                      </a>
+                          {/* Téléphone et tablette : le bouton ne garde que l'icône, le texte reste lu par les lecteurs d'écran */}
+                          <span className="max-lg:sr-only">{x.site}</span>
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="h-4 w-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                          </svg>
+                          <span className="sr-only">{x.onglet}</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </li>
