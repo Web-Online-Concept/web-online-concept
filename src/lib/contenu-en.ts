@@ -99,6 +99,31 @@ const TEXTES: Record<string, TexteRealisation> = {
       { href: "https://play.google.com/store/apps/details?id=net.memoday.app&hl=en", libelle: "Google Play" },
     ],
   },
+  "plume-de-jasmin": {
+    type: "Business website with booking, gift vouchers and blog",
+    client: "La Plume de Jasmin, Marsais",
+    accroche: "Wellness massages and sound journeys: a warm website with online booking, gift vouchers and reviews.",
+    besoin:
+      "A wellness massage and sound journey practitioner in Marsais, in Charente-Maritime, Yasmine wanted a website that reflects who she is, warm and soothing, and that she can keep alive on her own: present her sessions and her story, receive bookings and gift voucher requests, and share her news.",
+    realise: [
+      "One page per session: bone-setting and energy massage, Abhyanga massage, sound and vibration journey, Harmony Drum.",
+      "Online booking: available time slots, confirmation by email, first visits approved in person, online cancellation and automatic reminders.",
+      "Gift vouchers: requested online, sent by email with a personal code, redeemable when booking.",
+      "Client reviews, rated from 1 to 5 stars and published with their consent.",
+      "A blog with scheduled publishing and cover photos ready for social media.",
+      "An admin area to change everything on her own: pages, sessions, photos, videos, FAQ, bookings, messages and gift vouchers.",
+      "An installable app on her phone that alerts her to every booking.",
+      "Building the website, then looking after it over time.",
+    ],
+    technos: ["Next.js", "TypeScript", "Supabase", "Push notifications", "Installable app"],
+    chiffres: [c("4", "sessions presented, from massage to sound journey"), c("1 year", "validity for gift vouchers"), c("24/7", "to give a session as a gift or leave a review")],
+    alts: [page("La Plume de Jasmin"), page("La Plume de Jasmin", "Sessions"), page("La Plume de Jasmin", "My story"), mobile("La Plume de Jasmin")],
+    resume: {
+      activite: "Wellness massages and sound journeys",
+      lieu: "Marsais, Charente-Maritime",
+      points: ["Online booking", "Gift vouchers", "Reviews and blog"],
+    },
+  },
   "moulin-des-templiers": {
     type: "Custom team app for a hotel and spa",
     client: "Hôtel & Spa Moulin des Templiers",

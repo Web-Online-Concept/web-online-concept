@@ -99,6 +99,31 @@ const TEXTES: Record<string, TexteRealisation> = {
       { href: "https://play.google.com/store/apps/details?id=net.memoday.app&hl=es", libelle: "Google Play" },
     ],
   },
+  "plume-de-jasmin": {
+    type: "Sitio web con reservas, bonos regalo y blog",
+    client: "La Plume de Jasmin, Marsais",
+    accroche: "Masajes de bienestar y viajes sonoros: un sitio cálido, con reserva en línea, bonos regalo y opiniones.",
+    besoin:
+      "Terapeuta de masajes de bienestar y viajes sonoros en Marsais, en Charente-Maritime, Yasmine quería un sitio a su imagen, cálido y sereno, que pudiera mantener ella sola: presentar sus sesiones y su historia, recibir citas y solicitudes de bonos regalo, y publicar sus novedades.",
+    realise: [
+      "Una página por sesión: masaje de reajuste y energético, masaje Abhyanga, viaje sonoro y vibratorio, Tambor Armonía.",
+      "La reserva en línea: horarios disponibles, confirmación por correo, primera visita validada personalmente, anulación en línea y recordatorios automáticos.",
+      "Los bonos regalo: solicitud en línea, bono enviado por correo con un código personal, válido al reservar.",
+      "Las opiniones de los clientes, de 1 a 5 estrellas y publicadas con su consentimiento.",
+      "Un blog con publicación programada y fotos de portada listas para las redes sociales.",
+      "Un espacio de administración para modificarlo todo ella sola: páginas, sesiones, fotos, vídeos, preguntas frecuentes, reservas, mensajes y bonos regalo.",
+      "Una aplicación instalable en su móvil que le avisa de cada reserva.",
+      "La creación del sitio y su seguimiento en el tiempo.",
+    ],
+    technos: ["Next.js", "TypeScript", "Supabase", "Notificaciones push", "Aplicación instalable"],
+    chiffres: [c("4", "sesiones presentadas, del masaje al viaje sonoro"), c("1 año", "de validez para los bonos regalo"), c("24 h", "al día para regalar una sesión o dejar una opinión")],
+    alts: [page("La Plume de Jasmin"), page("La Plume de Jasmin", "Las sesiones"), page("La Plume de Jasmin", "Mi historia"), mobile("La Plume de Jasmin")],
+    resume: {
+      activite: "Masajes de bienestar y viajes sonoros",
+      lieu: "Marsais, Charente-Maritime",
+      points: ["Reserva en línea", "Bonos regalo", "Opiniones y blog"],
+    },
+  },
   "moulin-des-templiers": {
     type: "Aplicación de equipo a medida para un hotel con spa",
     client: "Hôtel & Spa Moulin des Templiers",
