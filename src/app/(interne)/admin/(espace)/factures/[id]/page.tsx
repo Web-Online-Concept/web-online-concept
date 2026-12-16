@@ -43,6 +43,7 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
   const f = c.facture;
   const avoir = f.type === "avoir";
   const nomDoc = avoir ? "Avoir" : "Facture";
+  const jour = aujourdhui();
 
   const messages = (
     <>
@@ -110,6 +111,67 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
             retourNouveauClient={`/admin/factures/${id}`}
           />
         </Carte>
+        {!avoir && (
+          <div className="mt-5">
+            <Carte>
+              <h2 className="text-lg font-semibold">Acompte déjà reçu</h2>
+              <p className="mt-1 text-sm text-[#4A6178]">
+                Il apparaîtra sur la facture, déduit du total : le client ne verra que le reste à payer. Il compte pour l&apos;URSSAF à sa date.
+              </p>
+              {c.encaissements.length > 0 && (
+                <ul className="mt-4 divide-y divide-[#EEF2F7]">
+                  {c.encaissements.map((e) => (
+                    <li key={e.id} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
+                      <span>
+                        {fmtDate(e.date_encaissement)}, {MODES[e.mode] ?? e.mode}
+                      </span>
+                      <span className="font-medium">{fmtEuros(e.montant)}</span>
+                      <form action={supprimerEncaissement}>
+                        <input type="hidden" name="facture_id" value={id} />
+                        <input type="hidden" name="encaissement_id" value={e.id} />
+                        <button
+                          type="submit"
+                          className="text-sm text-[#B42318] transition-colors hover:text-[#7A1A12]"
+                          aria-label={`Retirer l'acompte du ${fmtDate(e.date_encaissement)}`}
+                        >
+                          Retirer
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {c.encaissements.length > 0 && (
+                <p className="mt-4 text-[15px]">
+                  Reste à payer : <strong>{fmtEuros(Math.round((Number(f.total_ttc) - c.encaissements.reduce((t, e) => t + Number(e.montant), 0)) * 100) / 100)}</strong>
+                </p>
+              )}
+              <form action={ajouterEncaissement} className="mt-5 flex flex-col gap-3 border-t border-[#EEF2F7] pt-5">
+                <input type="hidden" name="facture_id" value={id} />
+                <div className="grid grid-cols-2 gap-3">
+                  <Champ libelle="Reçu le" htmlFor="date_acompte">
+                    <input id="date_acompte" name="date_encaissement" type="date" defaultValue={jour} required className={classeChamp} />
+                  </Champ>
+                  <Champ libelle="Montant" htmlFor="montant_acompte">
+                    <input id="montant_acompte" name="montant" inputMode="decimal" placeholder="0,00" required className={classeChamp} />
+                  </Champ>
+                </div>
+                <Champ libelle="Mode" htmlFor="mode_acompte">
+                  <select id="mode_acompte" name="mode" className={classeChamp} defaultValue="virement">
+                    {Object.entries(MODES).map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </Champ>
+                <button type="submit" className={classeBoutonSecondaire}>
+                  Enregistrer l&apos;acompte
+                </button>
+              </form>
+            </Carte>
+          </div>
+        )}
         <div className="mt-5">
           <BoutonConfirmer action={supprimerBrouillon} champs={{ id }} libelle="Supprimer ce brouillon" question="Supprimer ce brouillon ?" />
         </div>
@@ -118,7 +180,6 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
   }
 
   const reste = Math.round((Number(f.total_ttc) - Number(f.montant_encaisse)) * 100) / 100;
-  const jour = aujourdhui();
   const retard = f.statut === "emise" && f.date_echeance && f.date_echeance < jour;
 
   return (

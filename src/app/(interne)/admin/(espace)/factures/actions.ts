@@ -49,6 +49,11 @@ export async function enregistrerFacture(formData: FormData) {
   if (intention === "emettre") {
     const { error } = await sb.rpc("emettre_facture", { p_id: factureId });
     if (error) redirect(`/admin/factures/${factureId}?erreur=${message(error.message)}`);
+    // Acomptes reçus sur le brouillon : une facture déjà entièrement réglée passe directement en « payée »
+    const { data: em } = await sb.from("factures").select("type, total_ttc, montant_encaisse").eq("id", factureId!).single();
+    if (em && em.type === "facture" && Number(em.total_ttc) > 0 && Number(em.montant_encaisse) >= Number(em.total_ttc)) {
+      await sb.from("factures").update({ statut: "payee" }).eq("id", factureId!);
+    }
     try {
       await archiverFacture(sb, factureId!);
     } catch (e) {
@@ -74,6 +79,10 @@ async function apresEmissionAvoir(id: string) {
 export async function supprimerBrouillon(formData: FormData) {
   const sb = await exigerAdmin();
   const id = String(formData.get("id"));
+  const { count } = await sb.from("encaissements").select("id", { count: "exact", head: true }).eq("facture_id", id);
+  if (count) {
+    redirect(`/admin/factures/${id}?erreur=${message("Retirez d'abord l'acompte enregistré sur ce brouillon.")}`);
+  }
   await sb.from("devis").update({ facture_id: null }).eq("facture_id", id);
   const { error } = await sb.from("factures").delete().eq("id", id).eq("statut", "brouillon");
   if (error) redirect(`/admin/factures/${id}?erreur=${message(error.message)}`);

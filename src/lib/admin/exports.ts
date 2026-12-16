@@ -53,7 +53,7 @@ async function livreRecettes(sb: SupabaseClient, annee: number): Promise<Tableau
   const [{ data: enc }, { data: hors }] = await Promise.all([
     sb
       .from("encaissements")
-      .select("date_encaissement, montant, mode, facture:factures(numero, type, objet, client)")
+      .select("date_encaissement, montant, mode, facture:factures(numero, type, objet, client, fiche:clients(nom))")
       .gte("date_encaissement", debut)
       .lte("date_encaissement", fin)
       .order("date_encaissement"),
@@ -62,11 +62,17 @@ async function livreRecettes(sb: SupabaseClient, annee: number): Promise<Tableau
   type Rec = { date: string; piece: string; client: string; nature: string; mode: string; montant: number };
   const recettes: Rec[] = [];
   for (const e of enc ?? []) {
-    const f = e.facture as unknown as { numero: string | null; type: string; objet: string | null; client: { nom?: string } | null } | null;
+    const f = e.facture as unknown as {
+      numero: string | null;
+      type: string;
+      objet: string | null;
+      client: { nom?: string } | null;
+      fiche: { nom?: string } | null;
+    } | null;
     recettes.push({
       date: String(e.date_encaissement),
-      piece: f?.numero ?? "",
-      client: f?.client?.nom ?? "",
+      piece: f?.numero ?? "Acompte (facture en brouillon)",
+      client: f?.client?.nom ?? f?.fiche?.nom ?? "",
       nature: (f?.type === "avoir" ? "Remboursement : " : "") + (f?.objet || "Prestation"),
       mode: MODES[e.mode] ?? e.mode,
       montant: Number(e.montant),

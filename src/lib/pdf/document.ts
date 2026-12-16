@@ -55,6 +55,7 @@ export type DocumentPdf = {
   client: Partie;
   lien_acceptation?: string | null;
   accepte?: { le: string; par: string; debut_anticipe?: boolean } | null;
+  reglements?: { le: string; montant: number }[]; // facture : acomptes déjà reçus, déduits du total
 };
 
 const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
@@ -91,8 +92,8 @@ function qrMatrice(texte: string) {
 }
 
 // QR code de virement SEPA (norme EPC069-12, « GiroCode ») : bénéficiaire, IBAN, montant et référence préremplis
-function qrVirement(e: Partie, doc: DocumentPdf) {
-  if (!e.iban || !(doc.total_ttc > 0) || doc.total_ttc > 999999999.99) return null;
+function qrVirement(e: Partie, doc: DocumentPdf, montant: number) {
+  if (!e.iban || !(montant > 0) || montant > 999999999.99) return null;
   return qrMatrice(
     [
       "BCD",
@@ -102,7 +103,7 @@ function qrVirement(e: Partie, doc: DocumentPdf) {
       (e.bic ?? "").replace(/\s+/g, ""),
       titulaire(e).slice(0, 70),
       e.iban.replace(/\s+/g, "").toUpperCase(),
-      `EUR${doc.total_ttc.toFixed(2)}`,
+      `EUR${montant.toFixed(2)}`,
       "",
       "",
       (doc.numero ?? "").slice(0, 140),
@@ -279,6 +280,12 @@ export async function genererPdf(doc: DocumentPdf, lignes: LignePdf[], brouillon
   };
   nouvellePage(true);
 
+  // Acomptes déjà reçus (facture) : déduits du total, le règlement porte sur le reste
+  const reglements = doc.genre === "facture" ? (doc.reglements ?? []).filter((r) => r.montant > 0) : [];
+  const regle = Math.round(reglements.reduce((t, r) => t + r.montant, 0) * 100) / 100;
+  const reste = Math.round((doc.total_ttc - regle) * 100) / 100;
+  const acquittee = reglements.length > 0 && reste <= 0;
+
   // Repères : dates et montant
   const total = euros(doc.total_ttc);
   const reperes: [string, string, boolean?][] =
@@ -286,7 +293,7 @@ export async function genererPdf(doc: DocumentPdf, lignes: LignePdf[], brouillon
       ? [
           ["Date", dateFr(doc.date_emission) || "À l'émission"],
           ["Échéance", dateFr(doc.date_echeance) || "30 jours"],
-          ["Net à payer", total, true],
+          reglements.length ? ["Reste à payer", euros(Math.max(reste, 0)), true] : ["Net à payer", total, true],
         ]
       : doc.genre === "avoir"
         ? [
@@ -412,7 +419,7 @@ export async function genererPdf(doc: DocumentPdf, lignes: LignePdf[], brouillon
   });
 
   // Totaux, à droite : sous-totaux puis montant final dans une carte bleu nuit
-  if (y < 250) nouvellePage();
+  if (y < 250 + 16 * Math.max(reglements.length - (doc.total_tva === 0 ? 1 : -1), 0)) nouvellePage();
   y -= 4;
   page.drawRectangle({ x: M, y: y + 10, width: L - 2 * M, height: 0.8, color: FILET });
   y -= 12;
@@ -421,15 +428,42 @@ export async function genererPdf(doc: DocumentPdf, lignes: LignePdf[], brouillon
   texte("Total HT", xT + 16, y, 9.5, reg, GRIS);
   aDroite(euros(doc.total_ht), L - M - 16, y, 9.5, reg, TEXTE);
   y -= 16;
-  texte("TVA", xT + 16, y, 9.5, reg, GRIS);
-  aDroite(doc.total_tva !== 0 ? euros(doc.total_tva) : "0,00 €", L - M - 16, y, 9.5, reg, TEXTE);
-  y -= 16;
+  // Sans TVA (franchise), avec acompte : le total HT est aussi le total à régler, les lignes TVA et TTC n'apportent rien
+  const sansTva = reglements.length > 0 && doc.total_tva === 0;
+  if (!sansTva) {
+    texte("TVA", xT + 16, y, 9.5, reg, GRIS);
+    aDroite(doc.total_tva !== 0 ? euros(doc.total_tva) : "0,00 €", L - M - 16, y, 9.5, reg, TEXTE);
+    y -= 16;
+  }
+  if (reglements.length) {
+    if (!sansTva) {
+      texte("Total TTC", xT + 16, y, 9.5, gras, NUIT);
+      aDroite(total, L - M - 16, y, 9.5, gras, NUIT);
+      y -= 16;
+    }
+    for (const r of reglements) {
+      texte(`${acquittee ? "Réglé" : "Acompte versé"} le ${dateFr(r.le)}`, xT + 16, y, 9.5, reg, GRIS);
+      aDroite(`-${euros(r.montant)}`, L - M - 16, y, 9.5, reg, VERT_FONCE);
+      y -= 16;
+    }
+  }
   const hTot = 44;
   carte(page, xT, y - hTot + 12, lT, hTot, 12, { couleur: NUIT });
   degrade(page, xT + 16, y - hTot + 12, lT - 32, 2.2);
-  texte(doc.genre === "devis" ? "Total" : doc.genre === "avoir" ? "Montant de l'avoir" : "Net à payer", xT + 16, y - 15, 11, gras, BLANC);
-  aDroite(total, L - M - 16, y - 17, 16, gras, BLANC);
+  texte(
+    doc.genre === "devis" ? "Total" : doc.genre === "avoir" ? "Montant de l'avoir" : reglements.length ? "Reste à payer" : "Net à payer",
+    xT + 16,
+    y - 15,
+    11,
+    gras,
+    BLANC,
+  );
+  aDroite(reglements.length ? euros(Math.max(reste, 0)) : total, L - M - 16, y - 17, 16, gras, BLANC);
   y -= hTot;
+  if (acquittee) {
+    aDroite("Facture acquittée", L - M, y - 2, 9, gras, VERT_FONCE);
+    y -= 14;
+  }
   if (e.mention_tva) {
     aDroite(e.mention_tva, L - M, y - 2, 8, reg, GRIS_DOUX);
     y -= 14;
@@ -437,14 +471,14 @@ export async function genererPdf(doc: DocumentPdf, lignes: LignePdf[], brouillon
   y -= 14;
 
   // Facture : carte de règlement par virement, avec le QR code que l'application bancaire du client sait lire
-  if (doc.genre === "facture" && e.iban) {
+  if (doc.genre === "facture" && e.iban && !acquittee) {
     const lignesR: [string, string][] = [
       ["Titulaire", titulaire(e)],
       ["IBAN", ibanLisible(e.iban)],
       ...(e.bic ? ([["BIC", e.bic]] as [string, string][]) : []),
       ...(doc.numero ? ([["Référence", doc.numero]] as [string, string][]) : []),
     ];
-    const qr = qrVirement(e, doc);
+    const qr = qrVirement(e, doc, reglements.length ? reste : doc.total_ttc);
     const tailleQr = 76;
     const hR = Math.max(34 + lignesR.length * 14 + (doc.date_echeance ? 14 : 0), qr ? tailleQr + 28 : 0);
     if (y - hR < BAS) nouvellePage();

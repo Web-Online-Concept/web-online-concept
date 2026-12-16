@@ -95,6 +95,13 @@ export async function pdfFacture(sb: SupabaseClient, id: string) {
     notes: f.notes,
     emetteur: c.emetteur,
     client: c.client,
+    // Acomptes reçus avant l'émission (ou sur le brouillon) : les encaissements suivants n'entrent pas dans le PDF figé
+    reglements:
+      f.type === "avoir"
+        ? []
+        : c.encaissements
+            .filter((e: { cree_le: string }) => f.statut === "brouillon" || !f.emise_le || e.cree_le <= f.emise_le)
+            .map((e: { date_encaissement: string; montant: number | string }) => ({ le: e.date_encaissement, montant: Number(e.montant) })),
   };
   const octets = await genererPdf(doc, versLignesPdf(c.lignes), f.statut === "brouillon");
   return { octets, nom: `${f.type === "avoir" ? "Avoir" : "Facture"}-${f.numero ?? "brouillon"}.pdf`, facture: f };
