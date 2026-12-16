@@ -106,7 +106,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<Sp> }) {
                     statut={
                       <Pastille
                         statut={retard ? "retard" : f.statut}
-                        libelle={retard ? "En retard" : f.type === "avoir" && f.statut === "payee" ? "Remboursé" : STATUTS_FACTURE[f.statut]}
+                        libelle={retard ? "En retard" : f.type === "avoir" && f.statut === "payee" ? (Number(f.montant_encaisse) === 0 ? "Soldé" : "Remboursé") : STATUTS_FACTURE[f.statut]}
                       />
                     }
                   />

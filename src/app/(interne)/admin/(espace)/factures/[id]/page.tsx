@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BoutonConfirmer from "@/components/admin/BoutonConfirmer";
+import CorrigerFacture from "@/components/admin/CorrigerFacture";
 import EditeurDocument from "@/components/admin/EditeurDocument";
 import { Icone } from "@/components/admin/Icones";
 import {
@@ -19,7 +20,15 @@ import { exigerAdmin } from "@/lib/admin/acces";
 import { listeClients } from "@/lib/admin/donnees";
 import { chargerFacture } from "@/lib/admin/documents";
 import { aujourdhui, fmtDate, fmtEuros, STATUTS_FACTURE } from "@/lib/admin/format";
-import { ajouterEncaissement, creerAvoir, enregistrerFacture, marquerEnvoyee, supprimerBrouillon, supprimerEncaissement } from "../actions";
+import {
+  ajouterEncaissement,
+  corrigerFacture,
+  creerAvoir,
+  enregistrerFacture,
+  marquerEnvoyee,
+  supprimerBrouillon,
+  supprimerEncaissement,
+} from "../actions";
 
 export const metadata = { title: "Facture" };
 
@@ -32,7 +41,7 @@ const MODES: Record<string, string> = {
   autre: "Autre",
 };
 
-type Sp = { erreur?: string; emise?: string; enregistre?: string };
+type Sp = { erreur?: string; emise?: string; enregistre?: string; corrige?: string; origine?: string };
 
 async function Contenu({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Sp> }) {
   const sb = await exigerAdmin();
@@ -60,6 +69,14 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
       {sp.enregistre && (
         <div className="mb-5">
           <Alerte ton="succes">Brouillon enregistré.</Alerte>
+        </div>
+      )}
+      {sp.corrige && (
+        <div className="mb-5">
+          <Alerte ton="succes">
+            Avoir {sp.corrige} émis : la facture {sp.origine} est annulée. Modifiez cette nouvelle facture, émettez-la, puis envoyez-la au client avec
+            l&apos;avoir (rubrique Factures).
+          </Alerte>
         </div>
       )}
     </>
@@ -190,7 +207,7 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
         description={
           <span className="flex flex-wrap items-center gap-2">
             {c.client.nom}, {fmtEuros(f.total_ttc)}
-            <Pastille statut={retard ? "retard" : f.statut} libelle={retard ? "En retard" : avoir && f.statut === "payee" ? "Remboursé" : STATUTS_FACTURE[f.statut]} />
+            <Pastille statut={retard ? "retard" : f.statut} libelle={retard ? "En retard" : avoir && f.statut === "payee" ? (Number(f.montant_encaisse) === 0 ? "Soldé" : "Remboursé") : STATUTS_FACTURE[f.statut]} />
           </span>
         }
       >
@@ -199,6 +216,14 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
           <span className="sm:hidden">PDF</span>
           <span className="hidden sm:inline">Télécharger le PDF</span>
         </a>
+        {!avoir && (f.statut === "emise" || f.statut === "payee") && c.avoirs.length === 0 && (
+          <CorrigerFacture
+            action={corrigerFacture}
+            id={id}
+            numero={f.numero ?? ""}
+            acompte={Number(f.montant_encaisse) > 0 ? fmtEuros(f.montant_encaisse) : null}
+          />
+        )}
         {!avoir && f.statut !== "annulee" && (
           <form action={creerAvoir}>
             <input type="hidden" name="id" value={id} />
@@ -311,10 +336,14 @@ async function Contenu({ params, searchParams }: { params: Promise<{ id: string 
               ))}
             </ul>
           )}
-          <p className="mt-4 text-[15px]">
-            Reste {avoir ? "à rembourser" : "à encaisser"} : <strong>{fmtEuros(reste)}</strong>
-          </p>
-          {reste !== 0 && f.statut !== "annulee" && (
+          {avoir && f.statut === "payee" && Number(f.montant_encaisse) === 0 ? (
+            <p className="mt-4 text-[15px]">Rien à rembourser : cet avoir annule une facture non réglée ou remplacée.</p>
+          ) : (
+            <p className="mt-4 text-[15px]">
+              Reste {avoir ? "à rembourser" : "à encaisser"} : <strong>{fmtEuros(reste)}</strong>
+            </p>
+          )}
+          {reste !== 0 && f.statut !== "annulee" && f.statut !== "payee" && (
             <form action={ajouterEncaissement} className="mt-5 flex flex-col gap-3 border-t border-[#EEF2F7] pt-5">
               <input type="hidden" name="facture_id" value={id} />
               <div className="grid grid-cols-2 gap-3">

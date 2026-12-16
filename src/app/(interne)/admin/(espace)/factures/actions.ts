@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { exigerAdmin } from "@/lib/admin/acces";
+import { corrigerFactureEmise } from "@/lib/admin/correction";
 import { archiverFacture } from "@/lib/admin/documents";
 import { lireLignes, texteOuNull } from "@/lib/admin/lignes";
 
@@ -85,6 +86,8 @@ async function apresEmissionAvoir(id: string) {
   const { data: o } = await sb.from("factures").select("total_ttc, montant_encaisse").eq("id", a.facture_origine_id).single();
   if (o && Math.abs(Number(a.total_ttc)) >= Number(o.total_ttc) && Number(o.montant_encaisse) === 0) {
     await sb.from("factures").update({ statut: "annulee" }).eq("id", a.facture_origine_id);
+    // Rien n'avait été payé : l'avoir est soldé, il n'y a rien à rembourser
+    await sb.from("factures").update({ statut: "payee" }).eq("id", id);
   }
 }
 
@@ -161,4 +164,15 @@ export async function marquerEnvoyee(formData: FormData) {
   const id = String(formData.get("id"));
   await sb.from("factures").update({ envoyee_le: new Date().toISOString() }).eq("id", id);
   redirect(`/admin/factures/${id}`);
+}
+
+// Corriger une facture émise : avoir total + nouvelle facture en brouillon, acomptes reportés (src/lib/admin/correction.ts)
+export async function corrigerFacture(formData: FormData) {
+  const sb = await exigerAdmin();
+  const id = String(formData.get("id"));
+  const r = await corrigerFactureEmise(sb, id);
+  if ("erreur" in r) redirect(`/admin/factures/${r.sur ?? id}?erreur=${message(r.erreur)}`);
+  const params = new URLSearchParams({ corrige: r.numeroAvoir, origine: r.origine });
+  if (r.avertissement) params.set("erreur", r.avertissement);
+  redirect(`/admin/factures/${r.nouvelle}?${params.toString()}`);
 }
