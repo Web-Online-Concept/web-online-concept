@@ -32,6 +32,7 @@ export default function EditeurDocument({
   cache,
   libelleEmettre,
   retourNouveauClient,
+  acompte,
 }: {
   genre: "facture" | "avoir" | "devis";
   action: (formData: FormData) => Promise<void>;
@@ -42,7 +43,10 @@ export default function EditeurDocument({
   cache?: Record<string, string>;
   libelleEmettre: string;
   retourNouveauClient: string;
+  // Nouvelle facture : acompte déjà reçu, enregistré avec le brouillon (date du jour par défaut)
+  acompte?: { jour: string };
 }) {
+  const [montantAcompte, setMontantAcompte] = useState("");
   const [lignes, setLignes] = useState<LigneEdition[]>(lignesInitiales.length ? lignesInitiales : [ligneVide()]);
   const total = useMemo(
     () => Math.round(lignes.reduce((s, l) => s + Math.round(nombre(l.quantite) * nombre(l.prix_unitaire) * 100) / 100, 0) * 100) / 100,
@@ -145,6 +149,44 @@ export default function EditeurDocument({
         <span className="text-[15px] text-[#4A6178]">Total (TVA non applicable)</span>
         <span className="text-2xl font-semibold">{euros(total)}</span>
       </div>
+
+      {acompte && (
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-[#DCE3EC] px-5 py-4">
+          <legend className="px-1 text-[15px] font-semibold">Acompte déjà reçu (facultatif)</legend>
+          <p className="text-sm text-[#4A6178]">Il sera déduit du total sur la facture : le client ne verra que le reste à payer.</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Champ libelle="Montant" htmlFor="acompte_montant">
+              <input
+                id="acompte_montant"
+                name="acompte_montant"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={montantAcompte}
+                onChange={(e) => setMontantAcompte(e.target.value)}
+                className={classeChamp}
+              />
+            </Champ>
+            <Champ libelle="Reçu le" htmlFor="acompte_date">
+              <input id="acompte_date" name="acompte_date" type="date" defaultValue={acompte.jour} className={classeChamp} />
+            </Champ>
+            <Champ libelle="Mode" htmlFor="acompte_mode">
+              <select id="acompte_mode" name="acompte_mode" defaultValue="virement" className={classeChamp}>
+                <option value="virement">Virement</option>
+                <option value="cheque">Chèque</option>
+                <option value="especes">Espèces</option>
+                <option value="carte">Carte bancaire</option>
+                <option value="paypal">PayPal</option>
+                <option value="autre">Autre</option>
+              </select>
+            </Champ>
+          </div>
+          {nombre(montantAcompte) > 0 && (
+            <p className="text-right text-[15px]">
+              Reste à payer : <strong>{euros(Math.round((total - nombre(montantAcompte)) * 100) / 100)}</strong>
+            </p>
+          )}
+        </fieldset>
+      )}
 
       <Champ libelle="Note sur le document" htmlFor="notes" aide="Apparaît en bas du PDF (facultatif).">
         <textarea id="notes" name="notes" rows={2} defaultValue={valeurs.notes} className={classeChamp} />

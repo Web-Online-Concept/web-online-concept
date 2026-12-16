@@ -45,6 +45,18 @@ export async function enregistrerFacture(formData: FormData) {
       .insert(lignes.map((l, i) => ({ ...l, description: l.description || null, unite: l.unite || null, position: i, facture_id: factureId })));
     if (error) redirect(`/admin/factures/${factureId}?erreur=${message(error.message)}`);
   }
+  // Nouvelle facture : acompte déjà reçu, saisi dans le formulaire
+  const acompte = Number(String(formData.get("acompte_montant") ?? "").replace(/\s/g, "").replace(",", "."));
+  if (!id && Number.isFinite(acompte) && acompte > 0) {
+    const { error } = await sb.from("encaissements").insert({
+      facture_id: factureId,
+      date_encaissement: texteOuNull(formData, "acompte_date") ?? new Date().toISOString().slice(0, 10),
+      montant: Math.round(acompte * 100) / 100,
+      mode: String(formData.get("acompte_mode") ?? "virement"),
+      notes: "Acompte",
+    });
+    if (error) redirect(`/admin/factures/${factureId}?erreur=${message(error.message)}`);
+  }
 
   if (intention === "emettre") {
     const { error } = await sb.rpc("emettre_facture", { p_id: factureId });

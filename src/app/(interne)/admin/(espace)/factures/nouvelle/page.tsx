@@ -3,6 +3,7 @@ import EditeurDocument from "@/components/admin/EditeurDocument";
 import { Alerte, Carte, Chargement, TitrePage } from "@/components/admin/ui";
 import { exigerAdmin } from "@/lib/admin/acces";
 import { listeClients } from "@/lib/admin/donnees";
+import { aujourdhui } from "@/lib/admin/format";
 import { enregistrerFacture } from "../actions";
 
 export const metadata = { title: "Nouvelle facture" };
@@ -28,6 +29,7 @@ async function Contenu({ searchParams }: { searchParams: Promise<{ client?: stri
           lignesInitiales={[]}
           libelleEmettre="Émettre la facture"
           retourNouveauClient="/admin/factures/nouvelle"
+          acompte={{ jour: aujourdhui() }}
         />
       </Carte>
     </>
