@@ -102,11 +102,11 @@ const TEXTES: Record<string, TexteRealisation> = {
   "plume-de-jasmin": {
     type: "Sitio web con reservas, bonos regalo y blog",
     client: "La Plume de Jasmin, Marsais",
-    accroche: "Masajes de bienestar y viajes sonoros: un sitio cálido, con reserva en línea, bonos regalo y opiniones.",
+    accroche: "Masajes de bienestar, viajes sonoros y hammam: un sitio cálido, con reserva en línea, bonos regalo y opiniones.",
     besoin:
-      "Terapeuta de masajes de bienestar y viajes sonoros en Marsais, en Charente-Maritime, Yasmine quería un sitio a su imagen, cálido y sereno, que pudiera mantener ella sola: presentar sus sesiones y su historia, recibir citas y solicitudes de bonos regalo, y publicar sus novedades.",
+      "Terapeuta de masajes de bienestar, viajes sonoros y hammam de plantas en Marsais, en Charente-Maritime, Yasmine quería un sitio a su imagen, cálido y sereno, que pudiera mantener ella sola: presentar sus sesiones y su historia, recibir citas y solicitudes de bonos regalo, y publicar sus novedades.",
     realise: [
-      "Una página por sesión: masaje de reajuste y energético, masaje Abhyanga, viaje sonoro y vibratorio, Tambor Armonía.",
+      "Una página por sesión: masaje de reajuste y energético, masaje Abhyanga, viaje sonoro y vibratorio, Tambor Armonía, hammam tradicional de plantas, con vídeo y galería de fotos.",
       "La reserva en línea: horarios disponibles, confirmación por correo, primera visita validada personalmente, anulación en línea y recordatorios automáticos.",
       "Los bonos regalo: solicitud en línea, bono enviado por correo con un código personal, válido al reservar.",
       "Las opiniones de los clientes, de 1 a 5 estrellas y publicadas con su consentimiento.",
@@ -116,10 +116,10 @@ const TEXTES: Record<string, TexteRealisation> = {
       "La creación del sitio y su seguimiento en el tiempo.",
     ],
     technos: ["Next.js", "TypeScript", "Supabase", "Notificaciones push", "Aplicación instalable"],
-    chiffres: [c("4", "sesiones presentadas, del masaje al viaje sonoro"), c("1 año", "de validez para los bonos regalo"), c("24 h", "al día para regalar una sesión o dejar una opinión")],
+    chiffres: [c("5", "sesiones presentadas, del masaje al hammam"), c("1 año", "de validez para los bonos regalo"), c("24 h", "al día para regalar una sesión o dejar una opinión")],
     alts: [page("La Plume de Jasmin"), page("La Plume de Jasmin", "Las sesiones"), page("La Plume de Jasmin", "Mi historia"), mobile("La Plume de Jasmin")],
     resume: {
-      activite: "Masajes de bienestar y viajes sonoros",
+      activite: "Masajes de bienestar, viajes sonoros y hammam",
       lieu: "Marsais, Charente-Maritime",
       points: ["Reserva en línea", "Bonos regalo", "Opiniones y blog"],
     },

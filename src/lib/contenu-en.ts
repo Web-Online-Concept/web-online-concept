@@ -102,11 +102,11 @@ const TEXTES: Record<string, TexteRealisation> = {
   "plume-de-jasmin": {
     type: "Business website with booking, gift vouchers and blog",
     client: "La Plume de Jasmin, Marsais",
-    accroche: "Wellness massages and sound journeys: a warm website with online booking, gift vouchers and reviews.",
+    accroche: "Wellness massages, sound journeys and hammam: a warm website with online booking, gift vouchers and reviews.",
     besoin:
-      "A wellness massage and sound journey practitioner in Marsais, in Charente-Maritime, Yasmine wanted a website that reflects who she is, warm and soothing, and that she can keep alive on her own: present her sessions and her story, receive bookings and gift voucher requests, and share her news.",
+      "A wellness massage, sound journey and herbal hammam practitioner in Marsais, in Charente-Maritime, Yasmine wanted a website that reflects who she is, warm and soothing, and that she can keep alive on her own: present her sessions and her story, receive bookings and gift voucher requests, and share her news.",
     realise: [
-      "One page per session: bone-setting and energy massage, Abhyanga massage, sound and vibration journey, Harmony Drum.",
+      "One page per session: bone-setting and energy massage, Abhyanga massage, sound and vibration journey, Harmony Drum, traditional herbal hammam, with a video and a photo gallery.",
       "Online booking: available time slots, confirmation by email, first visits approved in person, online cancellation and automatic reminders.",
       "Gift vouchers: requested online, sent by email with a personal code, redeemable when booking.",
       "Client reviews, rated from 1 to 5 stars and published with their consent.",
@@ -116,10 +116,10 @@ const TEXTES: Record<string, TexteRealisation> = {
       "Building the website, then looking after it over time.",
     ],
     technos: ["Next.js", "TypeScript", "Supabase", "Push notifications", "Installable app"],
-    chiffres: [c("4", "sessions presented, from massage to sound journey"), c("1 year", "validity for gift vouchers"), c("24/7", "to give a session as a gift or leave a review")],
+    chiffres: [c("5", "sessions presented, from massage to hammam"), c("1 year", "validity for gift vouchers"), c("24/7", "to give a session as a gift or leave a review")],
     alts: [page("La Plume de Jasmin"), page("La Plume de Jasmin", "Sessions"), page("La Plume de Jasmin", "My story"), mobile("La Plume de Jasmin")],
     resume: {
-      activite: "Wellness massages and sound journeys",
+      activite: "Wellness massages, sound journeys and hammam",
       lieu: "Marsais, Charente-Maritime",
       points: ["Online booking", "Gift vouchers", "Reviews and blog"],
     },

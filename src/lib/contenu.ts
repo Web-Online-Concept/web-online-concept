@@ -203,11 +203,11 @@ export const REALISATIONS: Realisation[] = [
     nom: "La Plume de Jasmin",
     type: "Site vitrine avec réservation, bons cadeaux et blog",
     client: "La Plume de Jasmin, Marsais",
-    accroche: "Massages bien-être et voyages sonores : un site chaleureux, avec réservation en ligne, bons cadeaux et avis.",
+    accroche: "Massages bien-être, voyages sonores et hammam : un site chaleureux, avec réservation en ligne, bons cadeaux et avis.",
     besoin:
-      "Praticienne en massages bien-être et voyages sonores à Marsais, en Charente-Maritime, Yasmine voulait un site à son image, chaleureux et apaisant, qu'elle puisse faire vivre seule : présenter ses séances et son histoire, recevoir des rendez-vous et des demandes de bons cadeaux, publier ses actualités.",
+      "Praticienne en massages bien-être, voyages sonores et hammam aux plantes à Marsais, en Charente-Maritime, Yasmine voulait un site à son image, chaleureux et apaisant, qu'elle puisse faire vivre seule : présenter ses séances et son histoire, recevoir des rendez-vous et des demandes de bons cadeaux, publier ses actualités.",
     realise: [
-      "Une page par séance : massage rebouteux et énergétique, massage Abhyanga, voyage sonore et vibratoire, Tambour Harmonie.",
+      "Une page par séance : massage rebouteux et énergétique, massage Abhyanga, voyage sonore et vibratoire, Tambour Harmonie, hammam traditionnel aux plantes, avec vidéo et galerie de photos.",
       "La réservation en ligne : créneaux disponibles, confirmation par e-mail, première venue validée personnellement, annulation en ligne et rappels automatiques.",
       "Les bons cadeaux : demande en ligne, bon envoyé par e-mail avec un code personnel, utilisable au moment de réserver.",
       "Les avis des clients, notés de 1 à 5 étoiles et publiés avec leur accord.",
@@ -218,7 +218,7 @@ export const REALISATIONS: Realisation[] = [
     ],
     technos: ["Next.js", "TypeScript", "Supabase", "Notifications push", "Application installable"],
     chiffres: [
-      { valeur: "4", libelle: "séances présentées, du massage au voyage sonore" },
+      { valeur: "5", libelle: "séances présentées, du massage au hammam" },
       { valeur: "1 an", libelle: "de validité pour les bons cadeaux" },
       { valeur: "24 h/24", libelle: "pour offrir une séance ou laisser un avis" },
     ],
@@ -231,7 +231,7 @@ export const REALISATIONS: Realisation[] = [
       { src: "/realisations/plume-de-jasmin/mobile.webp", alt: "Version mobile du site de La Plume de Jasmin", l: 659, h: 1187, format: "telephone" },
     ],
     resume: {
-      activite: "Massages bien-être et voyages sonores",
+      activite: "Massages bien-être, voyages sonores et hammam",
       lieu: "Marsais, en Charente-Maritime",
       points: ["Réservation en ligne", "Bons cadeaux", "Avis et blog"],
     },
