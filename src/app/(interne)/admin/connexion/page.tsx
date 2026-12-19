@@ -20,7 +20,7 @@ export default function Connexion({ searchParams }: PageProps<"/admin/connexion"
         <Image src="/logo/logo-horizontal-couleur-fond-sombre.svg" alt="Web Online Concept" width={220} height={71} className="mx-auto h-14 w-auto" priority />
         <div className="mt-8 rounded-3xl bg-white p-7 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] sm:p-9">
           <h1 className="text-2xl font-semibold tracking-tight text-nuit">Back-office</h1>
-          <p className="mt-2 text-[15px] text-[#4A6178]">Recevez un lien de connexion par e-mail : pas de mot de passe à retenir.</p>
+          <p className="mt-2 text-[15px] text-[#4A6178]">Recevez un code de connexion par e-mail : pas de mot de passe à retenir.</p>
           <div className="mt-6">
             <Suspense fallback={<FormulaireConnexion />}>
               <AvecErreur searchParams={searchParams as Promise<{ erreur?: string }>} />

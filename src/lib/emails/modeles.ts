@@ -393,32 +393,43 @@ export function signature() {
 // Ce HTML se colle dans Supabase : Authentication > Emails > Magic Link. Supabase y remplace
 // {{ .ConfirmationURL }} par le lien de connexion (usage unique, durée limitée, même navigateur).
 
-export const SUJET_LIEN_CONNEXION = "Votre lien de connexion au back-office";
+export const SUJET_LIEN_CONNEXION = "Votre code de connexion au back-office : {{ .Token }}";
 
 export function modeleLienConnexion() {
   const lien = "{{ .ConfirmationURL }}";
+  const code = "{{ .Token }}";
   const corps = `${entete(`<span style="font-family:${POLICE};font-size:12px;line-height:16px;font-weight:600;color:#9FB2C8">Back-office</span>`)}
 
 <tr><td class="marge" style="padding:38px 36px 6px;font-family:${POLICE}">
   <div style="font-size:15px;line-height:22px;color:${C.doux}">Bonjour Florent,</div>
-  <h1 class="titre" style="margin:8px 0 0;font-size:26px;line-height:33px;font-weight:700;letter-spacing:-0.3px;color:${C.nuit}">Votre lien de connexion</h1>
-  <p style="margin:14px 0 0;font-size:16px;line-height:25px;color:${C.texte}">Un clic sur le bouton ci-dessous et vous êtes connecté au back‑office, sans mot de passe.</p>
+  <h1 class="titre" style="margin:8px 0 0;font-size:26px;line-height:33px;font-weight:700;letter-spacing:-0.3px;color:${C.nuit}">Votre code de connexion</h1>
+  <p style="margin:14px 0 0;font-size:16px;line-height:25px;color:${C.texte}">Saisissez ce code sur la page de connexion, depuis n'importe quel appareil.</p>
 </td></tr>
 
-<tr><td class="marge" align="left" style="padding:26px 36px 8px">
+<tr><td class="marge" align="left" style="padding:20px 36px 4px;font-family:${POLICE}">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background:${C.ciel};border-radius:14px"><tr>
+    <td style="padding:16px 26px;font-size:34px;line-height:40px;font-weight:700;letter-spacing:8px;color:${C.nuit};font-family:Consolas,'Courier New',monospace">${code}</td>
+  </tr></table>
+</td></tr>
+
+<tr><td class="marge" style="padding:26px 36px 0;font-family:${POLICE}">
+  <p style="margin:0;font-size:15px;line-height:23px;color:${C.texte}">Ou, dans le navigateur où vous l'avez demandé, un simple clic :</p>
+</td></tr>
+
+<tr><td class="marge" align="left" style="padding:14px 36px 8px">
   ${bouton(lien, "Ouvrir le back-office")}
 </td></tr>
 
 <tr><td class="marge" style="padding:22px 36px 0;font-family:${POLICE}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.ciel};border-radius:14px"><tr>
     <td style="padding:16px 18px;font-size:14px;line-height:22px;color:${C.texte}">
-      <strong style="color:${C.nuit}">Un lien à usage unique.</strong> Il ne fonctionne qu'une fois, pendant une durée limitée, et uniquement dans le navigateur où vous l'avez demandé.
+      <strong style="color:${C.nuit}">À usage unique.</strong> Le code et le lien ne servent qu'une fois, pendant une durée limitée. Le lien ne s'ouvre que dans le navigateur où vous l'avez demandé ; le code, partout.
     </td>
   </tr></table>
 </td></tr>
 
 <tr><td class="marge" style="padding:22px 36px 34px;font-family:${POLICE}">
-  <p style="margin:0;font-size:13px;line-height:20px;color:${C.doux}">Vous n'avez rien demandé&nbsp;? Ignorez cet e-mail&nbsp;: sans ce lien, personne ne peut se connecter.</p>
+  <p style="margin:0;font-size:13px;line-height:20px;color:${C.doux}">Vous n'avez rien demandé&nbsp;? Ignorez cet e-mail et ne communiquez ce code à personne&nbsp;: sans lui, personne ne peut se connecter.</p>
   <p style="margin:14px 0 0;font-size:12px;line-height:18px;color:#8A9BAE">Le bouton ne fonctionne pas&nbsp;? Copiez cette adresse dans le navigateur&nbsp;:<br><a href="${lien}" style="color:${C.bleu};word-break:break-all">${lien}</a></p>
 </td></tr>`;
 
@@ -430,7 +441,7 @@ export function modeleLienConnexion() {
 </td></tr>
 </table>`;
 
-  return coquille({ titre: SUJET_LIEN_CONNEXION, preheader: "Un clic pour ouvrir le back-office, sans mot de passe.", corps, pied });
+  return coquille({ titre: SUJET_LIEN_CONNEXION, preheader: "Votre code à usage unique, ou un clic pour ouvrir le back-office.", corps, pied });
 }
 
 // ——— Alerte au studio : un devis vient d'être accepté en ligne ———
