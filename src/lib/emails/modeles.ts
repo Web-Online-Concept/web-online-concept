@@ -423,7 +423,7 @@ export function modeleLienConnexion() {
 <tr><td class="marge" style="padding:22px 36px 0;font-family:${POLICE}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.ciel};border-radius:14px"><tr>
     <td style="padding:16px 18px;font-size:14px;line-height:22px;color:${C.texte}">
-      <strong style="color:${C.nuit}">À usage unique.</strong> Le code et le lien ne servent qu'une fois, pendant une durée limitée. Le lien ne s'ouvre que dans le navigateur où vous l'avez demandé ; le code, partout.
+      <strong style="color:${C.nuit}">À usage unique.</strong> Le code et le lien ne servent qu'une fois, pendant une durée limitée. Le lien ne s'ouvre que dans le navigateur où vous l'avez demandé ; le code, partout.
     </td>
   </tr></table>
 </td></tr>
