@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import TeteRobot from "@/components/site/TeteRobot";
+import Robot from "@/components/site/Robot";
 import { useLangue } from "@/components/site/Langue";
 import { chemin } from "@/lib/i18n/chemins";
 
@@ -47,7 +47,6 @@ function FondOrbital() {
           <animateMotion dur="24s" repeatCount="indefinite" path={ORBITE} />
         </g>
       </g>
-      <TeteRobot cx={574} cy={62} taille={1.15} />
     </svg>
   );
 }
@@ -222,10 +221,13 @@ export default function Vitrine({ diapos }: { diapos: Diapo[] }) {
             {diapos.length ? <PileMobile diapos={diapos} i={iSite} sizes="(min-width: 1024px) 170px, 30vw" debut={i === 0} /> : <MaquetteApp />}
           </div>
         </div>
+        {/* Le petit robot assis sur le téléphone (repère : y = 0 sur le bord du haut) */}
+        <Robot className="pointer-events-none absolute bottom-full left-1/2 mb-[-36.67%] w-[140%] -translate-x-1/2" />
       </div>
 
-      {/* Puce IA */}
-      <div className="flotte absolute left-[46%] top-0 flex items-center gap-[min(0.625rem,2.7cqw)] whitespace-nowrap rounded-full bg-[#10233F]/95 py-[min(0.5rem,2.15cqw)] pl-[min(0.5rem,2.15cqw)] pr-[min(1rem,4.3cqw)] shadow-[0_18px_40px_-20px_rgba(2,8,20,0.8)] ring-1 ring-white/10" style={{ animationDelay: "2s" }} aria-hidden="true">
+      {/* Puce IA : calée par la droite pour ne jamais passer devant le robot, et remontée sur les petits écrans
+          pour ne pas couvrir la barre d'adresse du navigateur (11 % de la hauteur = 9,33 % de la largeur) */}
+      <div className="flotte absolute right-[26%] top-[min(0px,calc(9.33cqw_-_min(2rem,8.6cqw)_-_2*min(0.5rem,2.15cqw)_-_4px))] flex items-center gap-[min(0.625rem,2.7cqw)] whitespace-nowrap rounded-full bg-[#10233F]/95 py-[min(0.5rem,2.15cqw)] pl-[min(0.5rem,2.15cqw)] pr-[min(1rem,4.3cqw)] shadow-[0_18px_40px_-20px_rgba(2,8,20,0.8)] ring-1 ring-white/10" style={{ animationDelay: "2s" }} aria-hidden="true">
         <span className="inline-flex size-[min(2rem,8.6cqw)] items-center justify-center rounded-full bg-[linear-gradient(135deg,#1F5EFF,#00B4D8_60%,#2BD47D)]">
           <svg viewBox="0 0 24 24" className="size-[min(1rem,4.3cqw)]" fill="#FFFFFF">
             <path d="M12 2.5l2.4 6.6 6.6 2.4-6.6 2.4L12 20.5l-2.4-6.6L3 11.5l6.6-2.4z" />

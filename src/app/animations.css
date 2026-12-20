@@ -1504,8 +1504,7 @@ html[data-menu] .bandeau-langue {
   }
 }
 
-/* Tête de robot du hero (TeteRobot) */
-.robot-flotte,
+/* Robot du hero (Robot.tsx), assis sur le téléphone de la vitrine */
 .robot-regard,
 .robot-paupiere,
 .robot-voix,
@@ -1516,8 +1515,22 @@ html[data-menu] .bandeau-langue {
   transform-box: fill-box;
   transform-origin: center;
 }
-.robot-flotte {
-  animation: robot-flotte 6s ease-in-out infinite;
+/* pivots au cou, aux genoux et à l'épaule : l'origine du repère local de chaque partie */
+.robot-tete,
+.robot-jambe,
+.robot-salut {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.robot-tete {
+  animation: robot-tete 6s ease-in-out infinite;
+}
+.robot-jambe {
+  animation: robot-jambe 1.7s ease-in-out infinite alternate;
+}
+.robot-salut {
+  animation: robot-salut 8s ease-in-out infinite;
+  animation-delay: 2.5s;
 }
 .robot-regard {
   animation: robot-regard 9s ease-in-out infinite;
@@ -1540,13 +1553,47 @@ html[data-menu] .bandeau-langue {
 .robot-balayage {
   animation: robot-balayage 3.2s ease-in-out infinite;
 }
-@keyframes robot-flotte {
+@keyframes robot-tete {
   0%,
   100% {
-    transform: translateY(0) rotate(-3deg);
+    transform: rotate(-5deg);
   }
   50% {
-    transform: translateY(-6px) rotate(3deg);
+    transform: rotate(5deg);
+  }
+}
+@keyframes robot-jambe {
+  0% {
+    transform: rotate(-14deg);
+  }
+  100% {
+    transform: rotate(14deg);
+  }
+}
+/* le bras se lève, fait trois coucous, puis redescend */
+@keyframes robot-salut {
+  0%,
+  58%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66% {
+    transform: rotate(-150deg);
+  }
+  71% {
+    transform: rotate(-126deg);
+  }
+  76% {
+    transform: rotate(-152deg);
+  }
+  81% {
+    transform: rotate(-126deg);
+  }
+  86% {
+    transform: rotate(-150deg);
+  }
+  93% {
+    transform: rotate(0deg);
   }
 }
 @keyframes robot-regard {
@@ -1627,7 +1674,9 @@ html[data-menu] .bandeau-langue {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .robot-flotte,
+  .robot-tete,
+  .robot-jambe,
+  .robot-salut,
   .robot-regard,
   .robot-paupiere,
   .robot-voix,
