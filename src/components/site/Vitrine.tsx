@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import PlaneteReseau from "@/components/site/PlaneteReseau";
+import TeteRobot from "@/components/site/TeteRobot";
 import { useLangue } from "@/components/site/Langue";
 import { chemin } from "@/lib/i18n/chemins";
 
@@ -21,7 +21,7 @@ const ORBITE = "M 30 0 A 300 108 0 1 0 630 0 A 300 108 0 1 0 30 0";
 
 function FondOrbital() {
   return (
-    <svg viewBox="0 0 660 560" className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false" fill="none">
+    <svg viewBox="0 0 660 560" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" focusable="false" fill="none">
       <defs>
         <radialGradient id="v-lueur" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#1F5EFF" stopOpacity="0.45" />
@@ -47,7 +47,7 @@ function FondOrbital() {
           <animateMotion dur="24s" repeatCount="indefinite" path={ORBITE} />
         </g>
       </g>
-      <PlaneteReseau cx={566} cy={66} r={48} points={16} prefixe="vitrine" />
+      <TeteRobot cx={574} cy={62} taille={1.15} />
     </svg>
   );
 }

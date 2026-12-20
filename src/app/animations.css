@@ -1483,18 +1483,158 @@ html[data-menu] .bandeau-langue {
   }
 }
 
-/* Hero de l'accueil : lent zoom de l'image de fond en cours */
+/* Hero de l'accueil : l'image de fond en cours avance lentement (zoom et glissement, un sens sur deux) */
 .fond-hero {
-  transform: scale(1.02);
-  transition: transform 10s linear;
+  transform: scale(1.06) translate3d(0, 0, 0);
+  transition: transform 12s cubic-bezier(0.3, 0.1, 0.5, 1);
+  will-change: transform;
 }
 .fond-hero-actif {
-  transform: scale(1.1);
+  transform: scale(1.18) translate3d(-2.5%, -1.5%, 0);
+}
+.fond-hero-actif.fond-hero-inverse {
+  transform: scale(1.18) translate3d(2.5%, 1.2%, 0);
 }
 @media (prefers-reduced-motion: reduce) {
   .fond-hero,
-  .fond-hero-actif {
+  .fond-hero-actif,
+  .fond-hero-actif.fond-hero-inverse {
     transform: none;
     transition: none;
+  }
+}
+
+/* Tête de robot du hero (TeteRobot) */
+.robot-flotte,
+.robot-regard,
+.robot-paupiere,
+.robot-voix,
+.robot-antenne,
+.robot-onde,
+.robot-voyant,
+.robot-balayage {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.robot-flotte {
+  animation: robot-flotte 6s ease-in-out infinite;
+}
+.robot-regard {
+  animation: robot-regard 9s ease-in-out infinite;
+}
+.robot-paupiere {
+  animation: robot-cligne 4.6s ease-in-out infinite;
+}
+.robot-voix {
+  animation: robot-voix 0.9s ease-in-out infinite alternate;
+}
+.robot-antenne {
+  animation: robot-antenne 2.2s ease-in-out infinite;
+}
+.robot-onde {
+  animation: robot-onde 2.2s ease-out infinite;
+}
+.robot-voyant {
+  animation: robot-voyant 1.8s ease-in-out infinite;
+}
+.robot-balayage {
+  animation: robot-balayage 3.2s ease-in-out infinite;
+}
+@keyframes robot-flotte {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+@keyframes robot-regard {
+  0%,
+  38%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+  }
+  44%,
+  58% {
+    transform: translate(-4px, 1px);
+  }
+  66%,
+  84% {
+    transform: translate(4px, -1px);
+  }
+}
+@keyframes robot-cligne {
+  0%,
+  44%,
+  50%,
+  86%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  47%,
+  89% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes robot-voix {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes robot-antenne {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes robot-onde {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes robot-voyant {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes robot-balayage {
+  0%,
+  100% {
+    stroke-opacity: 0.06;
+  }
+  50% {
+    stroke-opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-flotte,
+  .robot-regard,
+  .robot-paupiere,
+  .robot-voix,
+  .robot-antenne,
+  .robot-onde,
+  .robot-voyant,
+  .robot-balayage {
+    animation: none;
   }
 }

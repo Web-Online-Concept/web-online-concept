@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 // Fond plein écran du hero de l'accueil : images d'espace qui changent avec chaque site de la vitrine
-// (événement « hero:diapo » envoyé par Vitrine), en fondu et avec un lent zoom.
+// (événement « hero:diapo » envoyé par Vitrine), en fondu, avec un lent zoom et un glissement (un sens sur deux).
 // Un voile bleu nuit garde le titre lisible à gauche et sur téléphone. Rien ne bouge si l'on limite les animations.
 
 const IMAGES = ["/hero/espace-1.webp", "/hero/espace-2.webp", "/hero/espace-3.webp", "/hero/espace-4.webp"];
@@ -39,7 +39,7 @@ export default function FondHero() {
             fill
             sizes="100vw"
             priority={vus === 1 && k === i}
-            className={`fond-hero object-cover object-[72%_center] lg:object-center ${k === i ? "fond-hero-actif" : ""}`}
+            className={`fond-hero object-cover object-[72%_center] lg:object-center ${k === i ? "fond-hero-actif" : ""} ${k % 2 ? "fond-hero-inverse" : ""}`}
           />
         </div>
       ))}
