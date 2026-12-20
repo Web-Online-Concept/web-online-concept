@@ -1482,3 +1482,19 @@ html[data-menu] .bandeau-langue {
     animation: none;
   }
 }
+
+/* Hero de l'accueil : lent zoom de l'image de fond en cours */
+.fond-hero {
+  transform: scale(1.02);
+  transition: transform 10s linear;
+}
+.fond-hero-actif {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fond-hero,
+  .fond-hero-actif {
+    transform: none;
+    transition: none;
+  }
+}

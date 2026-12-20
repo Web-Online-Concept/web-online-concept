@@ -171,6 +171,11 @@ export default function Vitrine({ diapos }: { diapos: Diapo[] }) {
     return () => window.clearInterval(t);
   }, [total, pause, survol, calme]);
 
+  // Le fond plein écran du hero (FondHero) change d'image avec chaque site
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("hero:diapo", { detail: i }));
+  }, [i]);
+
   const d = diapos.length ? diapos[i % diapos.length] : null;
   const iSite = diapos.length ? i % diapos.length : 0;
   const avecMobile = !diapos.length || Boolean(d?.mobile);

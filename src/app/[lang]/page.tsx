@@ -11,6 +11,7 @@ import CapacitesInteractives from "@/components/site/CapacitesInteractives";
 import { SCENES_CAPACITES } from "@/components/site/illustrations/Capacites";
 import Constellation from "@/components/site/illustrations/Constellation";
 import Vitrine, { type Diapo } from "@/components/site/Vitrine";
+import FondHero from "@/components/site/FondHero";
 import {
   AppelFinal,
   BlocEngagements,
@@ -151,7 +152,8 @@ export default async function Accueil() {
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_INTRO }} />
       <IntroVideo />
       {/* Accroche */}
-      <section className="ecran ecran-hero relative flex min-h-[calc(100svh-77px)] flex-col overflow-hidden bg-nuit text-white lg:flex-row lg:items-center">
+      <section className="ecran ecran-hero relative isolate flex min-h-[calc(100svh-77px)] flex-col overflow-hidden bg-nuit text-white lg:flex-row lg:items-center">
+        <FondHero />
         {/* Téléphone et tablette : titre, image des sites, texte puis bouton, centrés, le tout dans la hauteur de l'écran
             (l'image se réduit pour laisser le bouton visible). Ordinateur : texte à gauche, image à droite. */}
         <Conteneur className="relative flex flex-1 flex-col pb-6 pt-6 sm:pb-10 sm:pt-10 lg:grid lg:flex-initial lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-4 lg:py-16">
