@@ -222,7 +222,7 @@ export default function Vitrine({ diapos }: { diapos: Diapo[] }) {
           </div>
         </div>
         {/* Le petit robot assis sur le téléphone (repère : y = 0 sur le bord du haut) */}
-        <Robot className="pointer-events-none absolute bottom-full left-1/2 mb-[-36.67%] w-[140%] -translate-x-1/2" />
+        <Robot className="pointer-events-none absolute bottom-full left-1/2 mb-[-21.94%] w-[128%] -translate-x-1/2" />
       </div>
 
       {/* Puce IA : calée par la droite pour ne jamais passer devant le robot, et remontée sur les petits écrans

@@ -1526,7 +1526,7 @@ html[data-menu] .bandeau-langue {
   animation: robot-tete 6s ease-in-out infinite;
 }
 .robot-jambe {
-  animation: robot-jambe 1.7s ease-in-out infinite alternate;
+  animation: robot-jambe 1.5s ease-in-out infinite alternate;
 }
 .robot-salut {
   animation: robot-salut 8s ease-in-out infinite;
@@ -1564,13 +1564,13 @@ html[data-menu] .bandeau-langue {
 }
 @keyframes robot-jambe {
   0% {
-    transform: rotate(-14deg);
+    transform: rotate(-18deg);
   }
   100% {
-    transform: rotate(14deg);
+    transform: rotate(18deg);
   }
 }
-/* le bras se lève, fait trois coucous, puis redescend */
+/* le bras se lève sur le côté (sans passer devant le corps ni la tête), fait trois coucous, puis redescend */
 @keyframes robot-salut {
   0%,
   58%,
@@ -1578,19 +1578,19 @@ html[data-menu] .bandeau-langue {
     transform: rotate(0deg);
   }
   66% {
-    transform: rotate(-150deg);
+    transform: rotate(-102deg);
   }
   71% {
-    transform: rotate(-126deg);
+    transform: rotate(-76deg);
   }
   76% {
-    transform: rotate(-152deg);
+    transform: rotate(-104deg);
   }
   81% {
-    transform: rotate(-126deg);
+    transform: rotate(-76deg);
   }
   86% {
-    transform: rotate(-150deg);
+    transform: rotate(-100deg);
   }
   93% {
     transform: rotate(0deg);
