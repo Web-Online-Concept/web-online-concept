@@ -37,6 +37,7 @@ const GROUPES: { titre?: string; liens: Lien[] }[] = [
     titre: "Site",
     liens: [
       { href: "/admin/messages", libelle: "Messages", icone: "messages", compteur: "messages" },
+      { href: "/admin/statistiques", libelle: "Statistiques", icone: "stats" },
       { href: "/admin/blog", libelle: "Blog", icone: "blog" },
     ],
   },
@@ -54,6 +55,7 @@ const AUTRES: Lien[] = [
   { href: "/admin/clients", libelle: "Clients", icone: "clients" },
   { href: "/admin/urssaf", libelle: "URSSAF", icone: "urssaf" },
   { href: "/admin/exports", libelle: "Exports", icone: "exports" },
+  { href: "/admin/statistiques", libelle: "Statistiques", icone: "stats" },
   { href: "/admin/blog", libelle: "Blog", icone: "blog" },
   { href: "/admin/parametres", libelle: "Paramètres", icone: "parametres" },
 ];
