@@ -27,10 +27,10 @@ const TEXTES = {
       "Les messages sont conservés trois ans après le dernier échange, puis supprimés. Les données de facturation des clients sont conservées dix ans, conformément aux obligations comptables.",
     destinataires: "Destinataires",
     destinatairesTexte:
-      "Les données sont destinées à Web Online Concept uniquement. Elles ne sont ni vendues ni cédées. Elles sont traitées par les prestataires techniques suivants : Vercel (hébergement du site et protection du formulaire contre les envois automatisés), Supabase (base de données hébergée dans l'Union européenne), Brevo (envoi des e-mails de confirmation et de réponse, France) et Forward Email (acheminement des e-mails reçus). Les transferts éventuels hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD.",
+      "Les données sont destinées à Web Online Concept uniquement. Elles ne sont ni vendues ni cédées. Elles sont traitées par les prestataires techniques suivants : Vercel (hébergement du site, mesure d'audience anonyme et protection du formulaire contre les envois automatisés), Supabase (base de données hébergée dans l'Union européenne), Brevo (envoi des e-mails de confirmation et de réponse, France) et Forward Email (acheminement des e-mails reçus). Les transferts éventuels hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD.",
     cookies: "Cookies",
     cookiesTexte:
-      "Ce site n'utilise aucun cookie publicitaire ni de mesure d'audience. Seul un cookie technique protège l'accès à l'espace d'administration. Votre navigateur garde aussi la date de votre dernière visite, uniquement pour ne pas rejouer la vidéo de présentation à chaque passage, et la langue du site que vous avez choisie : ces informations restent sur votre appareil et ne sont transmises à personne.",
+      "Ce site n'utilise aucun cookie publicitaire ni de mesure d'audience. La fréquentation est mesurée sans cookie par Vercel Web Analytics, de façon anonyme : pages vues, site de provenance, pays et type d'appareil, sans identifiant qui permette de vous reconnaître d'un jour à l'autre ou d'un site à l'autre. Seul un cookie technique protège l'accès à l'espace d'administration. Votre navigateur garde aussi la date de votre dernière visite, uniquement pour ne pas rejouer la vidéo de présentation à chaque passage, et la langue du site que vous avez choisie : ces informations restent sur votre appareil et ne sont transmises à personne.",
     droits: "Vos droits",
     droitsTexte: (
       <>
@@ -58,10 +58,10 @@ const TEXTES = {
       "Messages are kept for three years after the last exchange, then deleted. Client billing data is kept for ten years, in accordance with accounting obligations.",
     destinataires: "Recipients",
     destinatairesTexte:
-      "The data is intended for Web Online Concept only. It is never sold or transferred. It is processed by the following technical providers: Vercel (website hosting and protection of the form against automated submissions), Supabase (database hosted in the European Union), Brevo (sending confirmation and reply emails, France) and Forward Email (routing incoming emails). Any transfers outside the European Union are covered by the safeguards provided for by the GDPR.",
+      "The data is intended for Web Online Concept only. It is never sold or transferred. It is processed by the following technical providers: Vercel (website hosting, anonymous audience measurement and protection of the form against automated submissions), Supabase (database hosted in the European Union), Brevo (sending confirmation and reply emails, France) and Forward Email (routing incoming emails). Any transfers outside the European Union are covered by the safeguards provided for by the GDPR.",
     cookies: "Cookies",
     cookiesTexte:
-      "This website uses no advertising or analytics cookies. Only one technical cookie protects access to the admin area. Your browser also stores the date of your last visit, solely so the introduction video isn't replayed every time, and the site language you chose: this information stays on your device and is never shared with anyone.",
+      "This website uses no advertising or analytics cookies. Traffic is measured anonymously and without cookies by Vercel Web Analytics: pages viewed, referring site, country and device type, with no identifier that could recognize you from one day to the next or from one website to another. Only one technical cookie protects access to the admin area. Your browser also stores the date of your last visit, solely so the introduction video isn't replayed every time, and the site language you chose: this information stays on your device and is never shared with anyone.",
     droits: "Your rights",
     droitsTexte: (
       <>
@@ -89,10 +89,10 @@ const TEXTES = {
       "Los mensajes se conservan tres años después del último intercambio y después se eliminan. Los datos de facturación de los clientes se conservan diez años, de acuerdo con las obligaciones contables.",
     destinataires: "Destinatarios",
     destinatairesTexte:
-      "Los datos están destinados únicamente a Web Online Concept. No se venden ni se ceden. Los tratan los siguientes proveedores técnicos: Vercel (alojamiento del sitio y protección del formulario contra envíos automatizados), Supabase (base de datos alojada en la Unión Europea), Brevo (envío de los correos de confirmación y de respuesta, Francia) y Forward Email (encaminamiento de los correos recibidos). Las posibles transferencias fuera de la Unión Europea están cubiertas por las garantías previstas en el RGPD.",
+      "Los datos están destinados únicamente a Web Online Concept. No se venden ni se ceden. Los tratan los siguientes proveedores técnicos: Vercel (alojamiento del sitio, medición de audiencia anónima y protección del formulario contra envíos automatizados), Supabase (base de datos alojada en la Unión Europea), Brevo (envío de los correos de confirmación y de respuesta, Francia) y Forward Email (encaminamiento de los correos recibidos). Las posibles transferencias fuera de la Unión Europea están cubiertas por las garantías previstas en el RGPD.",
     cookies: "Cookies",
     cookiesTexte:
-      "Este sitio no utiliza ninguna cookie publicitaria ni de medición de audiencia. Solo una cookie técnica protege el acceso al panel de administración. Su navegador también guarda la fecha de su última visita, únicamente para no repetir el vídeo de presentación en cada visita, y el idioma del sitio que ha elegido: esta información permanece en su dispositivo y no se transmite a nadie.",
+      "Este sitio no utiliza ninguna cookie publicitaria ni de medición de audiencia. Las visitas se miden de forma anónima y sin cookies con Vercel Web Analytics: páginas vistas, sitio de procedencia, país y tipo de dispositivo, sin ningún identificador que permita reconocerle de un día para otro ni de un sitio a otro. Solo una cookie técnica protege el acceso al panel de administración. Su navegador también guarda la fecha de su última visita, únicamente para no repetir el vídeo de presentación en cada visita, y el idioma del sitio que ha elegido: esta información permanece en su dispositivo y no se transmite a nadie.",
     droits: "Sus derechos",
     droitsTexte: (
       <>

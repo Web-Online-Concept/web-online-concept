@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import Entete from "@/components/site/Entete";
 import PiedDePage from "@/components/site/PiedDePage";
@@ -63,6 +64,9 @@ export default async function RacineSite({ children }: LayoutProps<"/[lang]">) {
             <BandeauLangue />
           </Suspense>
         </LangueProvider>
+        {/* Mesure d'audience Vercel Web Analytics : sans cookie, visiteurs comptés par une empreinte anonyme renouvelée chaque jour.
+            Seulement sur le site public : le back-office et les devis clients ont leur propre mise en page (src/app/(interne)). */}
+        <Analytics />
       </body>
     </html>
   );
