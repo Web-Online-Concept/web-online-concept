@@ -35,6 +35,7 @@ const FAITS_STUDIO = [
 
 const VOIX = `Règles d'écriture du studio :
 - Le studio parle en « nous », jamais en « je ». Ne cite ni nom de personne, ni ville, ni le nom « Web Online Concept » dans le texte.
+- Le blog est publié en français, en anglais et en espagnol et lu dans le monde entier : choisis des sujets utiles à un dirigeant de petite entreprise quel que soit son pays. Évite les sujets propres à un seul pays (loi, réforme, fiscalité ou démarche françaises par exemple), sauf si la piste fournie le demande expressément.
 - Public : dirigeants de TPE et PME, indépendants, porteurs de projet. Langage clair, concret, sans jargon technique inutile ; un terme technique indispensable est expliqué en quelques mots.
 - Ton résolument positif et confiant : montrer ce qui devient possible plutôt que ce qui manque. Pas de dramatisation, pas de peur.
 - Le blog est une vitrine, pas un outil de vente : aucun tarif, aucun appel du type « contactez-nous » ou « parlons de votre projet », aucune promesse de délai.
@@ -60,7 +61,7 @@ export async function proposerSujetsIA(existants: ArticleExistant[], piste: stri
       `Nous sommes en ${maintenant()}.`,
       contexteBlog(existants),
       piste ? `Piste souhaitée pour ces idées : ${piste}` : "",
-      "Propose 6 idées d'articles variées (guides pratiques, IA, choix d'un projet, applications, bonnes pratiques, sujets d'actualité durables pour les petites entreprises), utiles aux lecteurs et cohérentes avec le métier du studio.",
+      "Propose 6 idées d'articles variées (guides pratiques, IA, choix d'un projet, applications, bonnes pratiques, sujets d'actualité durables pour les petites entreprises), utiles aux lecteurs et cohérentes avec le métier du studio. Chaque idée doit intéresser un lecteur de n'importe quel pays : aucune idée propre à la France ou à un autre pays.",
       "Aucune ne doit reprendre un article existant. Chaque titre est accrocheur, clair, au plus 80 caractères.",
       'Réponds uniquement par un tableau JSON : [{"titre": "...", "angle": "ce que l\'article explique, en une phrase", "interet": "pourquoi le lecteur va le lire, en une phrase", "categorie": "catégorie courte"}]',
     ]
